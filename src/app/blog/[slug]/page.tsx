@@ -3,20 +3,42 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Calendar,
   Clock,
   Lightbulb,
+  ListOrdered,
   MessageCircle,
   Tag,
 } from "lucide-react";
 import { Spotlight } from "aura-ui-effects";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { TechIcon } from "@/components/TechIcon";
-import { articles, getArticleBySlug } from "@/lib/articles";
-import { profile } from "@/lib/portfolio";
+import { articles, getArticleBySlug, getArticleWordCount } from "@/lib/articles";
+import { profile, projects } from "@/lib/portfolio";
+import {
+  OG_IMAGE_URL,
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  defaultOgImage,
+  toCanonicalUrl,
+} from "@/lib/seo";
+import { services } from "@/lib/services";
 
 export function generateStaticParams() {
   return articles.map((article) => ({ slug: article.slug }));
+}
+
+function toSectionId(heading: string, index: number): string {
+  const slug = heading
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+  return slug || `secao-${index + 1}`;
 }
 
 export async function generateMetadata({
@@ -37,24 +59,24 @@ export async function generateMetadata({
     title: article.seoTitle,
     description: article.description,
     keywords: article.keywords,
-    alternates: { canonical: `/blog/${article.slug}` },
+    alternates: { canonical: `/blog/${article.slug}/` },
     openGraph: {
       title: article.seoTitle,
       description: article.description,
       type: "article",
       locale: "pt_BR",
-      url: `${profile.site}/blog/${article.slug}`,
+      url: toCanonicalUrl(`/blog/${article.slug}`),
       publishedTime: article.publishedAt,
       modifiedTime: article.updatedAt,
       authors: [profile.name],
       tags: article.keywords,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+      images: [defaultOgImage],
     },
     twitter: {
       card: "summary_large_image",
       title: article.seoTitle,
       description: article.description,
-      images: ["/opengraph-image"],
+      images: [OG_IMAGE_URL],
     },
   };
 }
@@ -71,55 +93,47 @@ export default async function BlogPostPage({
     notFound();
   }
 
-  const relatedArticles = articles.filter((item) => item.slug !== article.slug);
+  const relatedArticles = articles
+    .filter((item) => item.slug !== article.slug)
+    .slice(0, 3);
+  const relatedServices = services.filter((s) =>
+    article.relatedServiceSlugs.includes(s.slug),
+  );
+  const relatedProjects = projects.filter((p) =>
+    article.relatedProjectSlugs.includes(p.slug),
+  );
+
   const whatsappHref = `${profile.whatsapp}?text=${encodeURIComponent(article.whatsappPrompt)}`;
+  const articleUrl = toCanonicalUrl(`/blog/${article.slug}`);
+  const wordCount = getArticleWordCount(article);
 
   const articleStructuredData = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Article",
+        "@id": `${articleUrl}#article`,
         headline: article.title,
         description: article.description,
+        image: OG_IMAGE_URL,
         inLanguage: "pt-BR",
+        articleSection: article.category,
+        wordCount,
         datePublished: article.publishedAt,
         dateModified: article.updatedAt,
-        mainEntityOfPage: `${profile.site}/blog/${article.slug}`,
+        mainEntityOfPage: articleUrl,
         keywords: article.keywords.join(", "),
-        author: {
-          "@type": "Person",
-          name: profile.name,
-          url: profile.site,
-        },
-        publisher: {
-          "@type": "Person",
-          name: profile.name,
-          url: profile.site,
-        },
+        author: { "@id": `${SITE_URL}/#person` },
+        publisher: { "@id": `${SITE_URL}/#person` },
       },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Início",
-            item: profile.site,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Blog",
-            item: `${profile.site}/blog`,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: article.title,
-            item: `${profile.site}/blog/${article.slug}`,
-          },
-        ],
-      },
+      buildBreadcrumbJsonLd([
+        { name: "Início", path: "/" },
+        { name: "Guias & Artigos", path: "/blog" },
+        { name: article.title, path: `/blog/${article.slug}` },
+      ]),
+      ...(article.faqs.length > 0
+        ? [buildFaqJsonLd(article.faqs, `${articleUrl}#faq`)]
+        : []),
     ],
   };
 
@@ -132,13 +146,21 @@ export default async function BlogPostPage({
         }}
       />
 
+      <Breadcrumbs
+        items={[
+          { name: "Início", path: "/" },
+          { name: "Guias & Artigos", path: "/blog" },
+          { name: article.title, path: `/blog/${article.slug}` },
+        ]}
+      />
+
       <div className="blog-topbar">
         <Link href="/blog" className="blog-back-link">
           <ArrowLeft size={15} aria-hidden="true" />
           <span>Todos os artigos</span>
         </Link>
-        <Link href="/" className="blog-back-link">
-          <span>Portfólio principal</span>
+        <Link href="/servicos" className="blog-back-link">
+          <span>Ver serviços</span>
         </Link>
       </div>
 
@@ -179,23 +201,63 @@ export default async function BlogPostPage({
           <p>{article.takeaway}</p>
         </aside>
 
+        <nav className="article-toc" aria-label="Sumário do artigo">
+          <p className="article-toc-title">
+            <ListOrdered size={14} aria-hidden="true" />
+            <span>Neste guia</span>
+          </p>
+          <ol>
+            {article.sections.map((section, idx) => (
+              <li key={section.heading}>
+                <a href={`#${toSectionId(section.heading, idx)}`}>
+                  {section.heading}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
         <div className="article-prose">
-          {article.sections.map((section) => (
-            <section key={section.heading} className="article-section">
-              <h2>{section.heading}</h2>
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-              {section.bullets && section.bullets.length > 0 ? (
-                <ul>
-                  {section.bullets.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </section>
-          ))}
+          {article.sections.map((section, idx) => {
+            const sectionId = toSectionId(section.heading, idx);
+            return (
+              <section
+                key={section.heading}
+                id={sectionId}
+                className="article-section"
+              >
+                <h2>{section.heading}</h2>
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+                {section.bullets && section.bullets.length > 0 ? (
+                  <ul>
+                    {section.bullets.map((bullet) => (
+                      <li key={bullet}>{bullet}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </section>
+            );
+          })}
         </div>
+
+        {article.faqs.length > 0 ? (
+          <section className="article-faq" aria-labelledby="article-faq-title">
+            <h2 id="article-faq-title">Perguntas frequentes sobre o tema</h2>
+            <div className="faq-list">
+              {article.faqs.map((faq) => (
+                <details key={faq.question}>
+                  <summary>
+                    {faq.question}
+                    <span aria-hidden="true">+</span>
+                  </summary>
+                  <p>{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <footer className="article-footer-tags">
           {article.keywords.map((keyword) => (
@@ -206,6 +268,29 @@ export default async function BlogPostPage({
           ))}
         </footer>
       </article>
+
+      {relatedServices.length > 0 || relatedProjects.length > 0 ? (
+        <section
+          className="article-related"
+          aria-labelledby="article-solutions-heading"
+        >
+          <h2 id="article-solutions-heading">Serviços &amp; projetos relacionados</h2>
+          <div className="detail-chip-links">
+            {relatedServices.map((service) => (
+              <Link key={service.slug} href={`/servicos/${service.slug}`}>
+                <span>Serviço: {service.shortTitle}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+            ))}
+            {relatedProjects.map((project) => (
+              <Link key={project.slug} href={`/projetos/${project.slug}`}>
+                <span>Estudo de caso: {project.name}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <Spotlight className="article-cta-box" size={440} intensity={0.12}>
         <p className="eyebrow">Próximo passo</p>

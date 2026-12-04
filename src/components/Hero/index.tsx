@@ -3,6 +3,7 @@ import Image from "next/image";
 import {
   ArrowDownRight,
   ArrowUpRight,
+  Box,
   Download,
   MessageCircle,
   Sparkles,
@@ -10,7 +11,6 @@ import {
 } from "lucide-react";
 import { AnimatedShinyText, LayeredCard, PerspectiveGrid } from "aura-ui-effects";
 import { Button } from "aura-ui-components";
-import { HeroBackdrop } from "./HeroBackdrop";
 import { TechIcon } from "@/components/TechIcon";
 import { profile } from "@/lib/portfolio";
 
@@ -36,7 +36,6 @@ export function Hero() {
     >
       <div className="hero-aurora-beam" aria-hidden="true" />
       <PerspectiveGrid className="hero-perspective-grid" aria-hidden="true" />
-      <HeroBackdrop />
       <div className="hero-copy">
         <p className="eyebrow">
           <span className="status-dot" aria-hidden="true" />{" "}
@@ -88,8 +87,15 @@ export function Hero() {
           </Button>
         </div>
         <div className="hero-links">
+          <a href="#studio-3d">
+            <Box size={15} aria-hidden="true" /> Explorar Estúdio 3D
+          </a>
           <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
             LinkedIn <ArrowUpRight size={14} aria-hidden="true" />
+            <span className="sr-only"> (abre em nova aba)</span>
+          </a>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer">
+            GitHub <ArrowUpRight size={14} aria-hidden="true" />
             <span className="sr-only"> (abre em nova aba)</span>
           </a>
           <button type="button" onClick={() => window.print()}>

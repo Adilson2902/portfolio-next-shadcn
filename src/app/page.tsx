@@ -1,5 +1,7 @@
 import { Hero } from "@/components/Hero";
+import { HomeJsonLd } from "@/components/JsonLd";
 import { ProofRibbon } from "@/components/ProofRibbon";
+import { Studio3D } from "@/components/Studio3D";
 import Projects from "@/components/Projects";
 import DeliveryVelocity from "@/components/DeliveryVelocity";
 import Services from "@/components/Services";
@@ -11,17 +13,20 @@ import { Skills } from "@/components/Skills";
 import Activity from "@/components/Activity";
 import FAQ from "@/components/FAQ";
 import Contact from "@/components/Contact";
-import Footer from "@/components/Footer";
 import { Resume } from "@/components/Resume";
 import { SectionReveal } from "@/components/SectionReveal";
 
 export default function Home() {
   return (
     <>
+      <HomeJsonLd />
       <Resume />
       <Hero />
       <ProofRibbon />
       <SectionReveal>
+        <Studio3D />
+      </SectionReveal>
+      <SectionReveal delay={40}>
         <Projects />
       </SectionReveal>
       <SectionReveal delay={40}>
@@ -54,7 +59,6 @@ export default function Home() {
       <SectionReveal delay={40}>
         <Contact />
       </SectionReveal>
-      <Footer />
     </>
   );
 }

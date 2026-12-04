@@ -24,7 +24,7 @@ const DELIVERY_PILLARS = [
   {
     title: "Ferramentas e Micro-SaaS",
     description:
-      "Calculadoras interativas e utilitários — na linha das +300 ferramentas do Toolspace — para gerar leads e produtos digitais próprios.",
+      "Calculadoras interativas e utilitários — na linha das +400 ferramentas do Toolspace — para gerar leads e produtos digitais próprios.",
   },
   {
     title: "Interfaces 3D e Design System",
@@ -56,7 +56,7 @@ export function Skills() {
           resultado.
         </p>
         <p>
-          Da operação do Toolspace com mais de 300 ferramentas gratuitas à
+          Da operação do Toolspace com mais de 400 ferramentas gratuitas à
           publicação do design system Aura UI, cada entrega une arquitetura
           organizada, SEO técnico, estética 3D e manutenção simples para crescer
           com o seu projeto.

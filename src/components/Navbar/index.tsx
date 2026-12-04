@@ -1,11 +1,10 @@
 import Link from "next/link";
 
 const navLinks = [
-  { href: "/#projects", label: "Projetos" },
-  { href: "/#velocity", label: "Entrega IA" },
-  { href: "/#services", label: "Soluções" },
+  { href: "/#studio-3d", label: "Estúdio 3D" },
+  { href: "/projetos", label: "Projetos" },
+  { href: "/servicos", label: "Serviços" },
   { href: "/#solutions", label: "Simulador" },
-  { href: "/#live", label: "No ar" },
   { href: "/blog", label: "Artigos" },
 ];
 
@@ -21,11 +20,13 @@ export function Navbar() {
           a<span>.</span>
         </Link>
         <nav aria-label="Navegação principal">
-          {navLinks.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
-            </Link>
-          ))}
+          <div className="nav-links-scroll">
+            {navLinks.map((item) => (
+              <Link key={item.href} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </div>
           <Link
             href="/#contact"
             className="nav-contact"

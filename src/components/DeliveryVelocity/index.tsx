@@ -150,7 +150,7 @@ export default function DeliveryVelocity() {
           Uso <strong>Cursor</strong>, <strong>Claude</strong>,{" "}
           <strong>ChatGPT</strong> e <strong>Google Gemini</strong> combinados
           ao design system próprio <strong>Aura UI</strong> e à experiência do{" "}
-          <strong>Toolspace</strong> (+300 ferramentas no ar) para transformar
+          <strong>Toolspace</strong> (+400 ferramentas no ar) para transformar
           sua ideia em produto publicado mais rápido — sem abrir mão de código
           limpo, SEO e testes.
         </p>

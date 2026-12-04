@@ -4,6 +4,7 @@ import { profile } from "@/lib/portfolio";
 const AI_AND_SEARCH_BOTS = [
   "Googlebot",
   "Bingbot",
+  "DuckDuckBot",
   "OAI-SearchBot",
   "ChatGPT-User",
   "GPTBot",
@@ -11,7 +12,9 @@ const AI_AND_SEARCH_BOTS = [
   "Claude-Web",
   "anthropic-ai",
   "PerplexityBot",
+  "Perplexity-User",
   "Google-Extended",
+  "Applebot-Extended",
   "*",
 ];
 

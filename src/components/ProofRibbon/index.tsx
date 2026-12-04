@@ -17,7 +17,7 @@ const PROOF_PILLS: ProofPill[] = [
   { iconName: "Aura UI", label: "Aura UI 3D", accent: "#a855f7" },
   {
     iconName: "Supabase",
-    label: "Toolspace · +300 ferramentas no ar",
+    label: "Toolspace · +400 ferramentas no ar",
     accent: "#3ecf8e",
   },
   {

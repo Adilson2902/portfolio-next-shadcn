@@ -1,25 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { ArrowLeft, ArrowUpRight, BookOpen, Calendar, Clock, MessageCircle } from "lucide-react";
-import { Card3D, Spotlight } from "aura-ui-effects";
-import { TechIcon } from "@/components/TechIcon";
+import { ArrowRight, ArrowUpRight, MessageCircle, Rss } from "lucide-react";
+import { Spotlight } from "aura-ui-effects";
+import { BlogCatalog } from "@/components/BlogCatalog";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { articles } from "@/lib/articles";
 import { profile } from "@/lib/portfolio";
+import {
+  OG_IMAGE_URL,
+  SITE_URL,
+  buildBreadcrumbJsonLd,
+  defaultOgImage,
+  toCanonicalUrl,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Guias & Artigos | Sites, Ferramentas Online, 3D e IA",
+  title: "Guias & Artigos | Sites 3D, SEO, Ferramentas Online e IA",
   description:
-    "Artigos práticos de Adilson Adriano sobre SEO para empresas, calculadoras que geram leads, engenharia rápida com Cursor/Claude/GPT e interfaces 3D leves no celular.",
-  alternates: { canonical: "/blog" },
+    "Artigos práticos de Adilson Adriano sobre SEO e GEO para empresas, sites 3D em Three.js, custos de desenvolvimento, Next.js vs WordPress e engenharia rápida com IA.",
+  alternates: {
+    canonical: "/blog/",
+    types: { "application/rss+xml": `${profile.site}/feed.xml` },
+  },
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    url: `${profile.site}/blog`,
+    url: toCanonicalUrl("/blog"),
     title: "Guias & Artigos | Adilson Adriano",
     description:
-      "Estratégias reais de SEO, desenvolvimento com IA, web 3D e ferramentas online para atrair clientes e criar produtos digitais.",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+      "Estratégias reais de SEO, GEO, desenvolvimento com IA, web 3D e ferramentas online para atrair clientes e criar produtos digitais.",
+    images: [defaultOgImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Guias & Artigos | Adilson Adriano",
+    description:
+      "Guias práticos sobre SEO, sites 3D em Three.js, calculadoras online e entrega rápida com Cursor, Claude e GPT.",
+    images: [OG_IMAGE_URL],
   },
 };
 
@@ -28,14 +45,62 @@ export default function BlogPage() {
     "Olá, Adilson! Li os guias do seu blog e quero conversar sobre um projeto para o meu negócio.",
   )}`;
 
+  const blogUrl = toCanonicalUrl("/blog");
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${blogUrl}#page`,
+        url: blogUrl,
+        name: "Guias & Artigos | Adilson Adriano",
+        inLanguage: "pt-BR",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+      {
+        "@type": "Blog",
+        "@id": `${blogUrl}#blog`,
+        url: blogUrl,
+        name: "Blog & Arquitetura Digital — Adilson Adriano",
+        inLanguage: "pt-BR",
+        author: { "@id": `${SITE_URL}/#person` },
+        blogPost: articles.map((article) => ({
+          "@type": "BlogPosting",
+          headline: article.title,
+          url: toCanonicalUrl(`/blog/${article.slug}`),
+          datePublished: article.publishedAt,
+          dateModified: article.updatedAt,
+        })),
+      },
+      buildBreadcrumbJsonLd([
+        { name: "Início", path: "/" },
+        { name: "Guias & Artigos", path: "/blog" },
+      ]),
+    ],
+  };
+
   return (
     <div className="section-shell blog-shell">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
+
+      <Breadcrumbs
+        items={[
+          { name: "Início", path: "/" },
+          { name: "Guias & Artigos", path: "/blog" },
+        ]}
+      />
+
       <div className="blog-topbar">
-        <Link href="/" className="blog-back-link">
-          <ArrowLeft size={15} aria-hidden="true" />
-          <span>Voltar ao portfólio</span>
-        </Link>
-        <span className="blog-topbar-pill">Guias técnicos &amp; estratégicos</span>
+        <span className="blog-topbar-pill">
+          {articles.length} guias técnicos &amp; estratégicos
+        </span>
+        <a href="/feed.xml" className="blog-back-link">
+          <Rss size={14} aria-hidden="true" />
+          <span>Feed RSS</span>
+        </a>
       </div>
 
       <header className="blog-hero">
@@ -48,64 +113,35 @@ export default function BlogPage() {
           <span> escalar ferramentas e entregar rápido.</span>
         </h1>
         <p className="blog-hero-lead">
-          Notas práticas baseadas na construção do Toolspace (+300 ferramentas no
+          Notas práticas baseadas na construção do Toolspace (+400 ferramentas no
           ar), do Aura UI e de projetos comerciais com Next.js, Three.js, Cursor,
           Claude e ChatGPT.
         </p>
       </header>
 
-      <div className="blog-grid">
-        {articles.map((article) => (
-          <Card3D
-            key={article.slug}
-            maxTilt={7}
-            scale={1.015}
-            className="insight-card-wrap !p-0"
-          >
-            <article
-              className="insight-card blog-article-card"
-              style={{ "--insight-accent": article.accent } as CSSProperties}
-            >
-              <div className="insight-card-meta">
-                <span className="insight-category">{article.category}</span>
-                <div className="blog-card-dates">
-                  <span>
-                    <Calendar size={12} aria-hidden="true" />
-                    {new Date(article.publishedAt).toLocaleDateString("pt-BR")}
-                  </span>
-                  <span>
-                    <Clock size={12} aria-hidden="true" />
-                    {article.readTime}
-                  </span>
-                </div>
-              </div>
+      <BlogCatalog articles={articles} />
 
-              <h2>
-                <Link href={`/blog/${article.slug}`}>{article.title}</Link>
-              </h2>
-
-              <p className="insight-description">{article.description}</p>
-
-              <p className="blog-takeaway-snippet">{article.takeaway}</p>
-
-              <ul className="tags insight-tags" aria-label={`Tecnologias em ${article.title}`}>
-                {article.stack.map((tech) => (
-                  <li key={tech}>
-                    <TechIcon name={tech} size={13} />
-                    <span>{tech}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <Link href={`/blog/${article.slug}`} className="insight-read-link">
-                <BookOpen size={14} aria-hidden="true" />
-                <span>Ler artigo completo</span>
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </Link>
-            </article>
-          </Card3D>
-        ))}
-      </div>
+      <section className="detail-section" aria-labelledby="blog-hubs-title">
+        <h2 id="blog-hubs-title">Explore também no portfólio</h2>
+        <div className="detail-chip-links">
+          <Link href="/servicos">
+            <span>Catálogo completo de Serviços</span>
+            <ArrowRight size={13} aria-hidden="true" />
+          </Link>
+          <Link href="/servicos/sites-3d-interativos-threejs">
+            <span>Sites &amp; Portfólios 3D (Three.js)</span>
+            <ArrowRight size={13} aria-hidden="true" />
+          </Link>
+          <Link href="/projetos">
+            <span>Estudos de Caso &amp; Modelos</span>
+            <ArrowRight size={13} aria-hidden="true" />
+          </Link>
+          <Link href="/#studio-3d">
+            <span>Estúdio 3D Interativo</span>
+            <ArrowRight size={13} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
 
       <Spotlight className="article-cta-box" size={440} intensity={0.12}>
         <p className="eyebrow">Aplicar no seu projeto</p>

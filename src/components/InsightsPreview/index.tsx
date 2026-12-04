@@ -5,7 +5,18 @@ import { Card3D } from "aura-ui-effects";
 import { TechIcon } from "@/components/TechIcon";
 import { articles } from "@/lib/articles";
 
+const FEATURED_SLUGS = [
+  "portfolio-e-sites-3d-threejs-nextjs-boas-praticas",
+  "site-profissional-que-gera-clientes-whatsapp",
+  "calculadoras-e-ferramentas-online-para-atrair-clientes",
+  "seo-e-geo-aparecer-google-chatgpt-perplexity",
+];
+
 export default function InsightsPreview() {
+  const featuredArticles = FEATURED_SLUGS.map((slug) =>
+    articles.find((article) => article.slug === slug),
+  ).filter((article): article is NonNullable<typeof article> => Boolean(article));
+
   return (
     <section
       id="insights"
@@ -18,7 +29,7 @@ export default function InsightsPreview() {
           <h2 id="insights-title">
             Guias práticos sobre sites,
             <br />
-            ferramentas e entrega com IA.
+            3D, ferramentas e SEO.
           </h2>
         </div>
         <div className="insights-heading-aside">
@@ -28,14 +39,14 @@ export default function InsightsPreview() {
             lançar produtos digitais mais rápido.
           </p>
           <Link href="/blog" className="insights-all-link">
-            <span>Explorar todos os guias</span>
+            <span>Explorar todos os {articles.length} guias</span>
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
       </div>
 
       <div className="insights-grid">
-        {articles.map((article) => (
+        {featuredArticles.map((article) => (
           <Card3D
             key={article.slug}
             maxTilt={7}

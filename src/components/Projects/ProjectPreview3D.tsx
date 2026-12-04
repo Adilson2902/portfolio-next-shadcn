@@ -59,7 +59,7 @@ function renderPreviewBody(previewType: ProjectPreviewType, accent: string) {
               boxShadow: `0 10px 24px -8px ${accent}66`,
             }}
           >
-            +300
+            +400
           </div>
         </div>
       );

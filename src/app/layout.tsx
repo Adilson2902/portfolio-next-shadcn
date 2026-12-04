@@ -7,9 +7,14 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { FloatingCTA } from "@/components/FloatingCTA";
-import { JsonLd } from "@/components/JsonLd";
+import { GlobalJsonLd } from "@/components/JsonLd";
+import { World3DProvider } from "@/components/World3D/World3DContext";
+import { World3DCanvas } from "@/components/World3D/World3DCanvas";
+import { SpatialHUD3D } from "@/components/World3D/SpatialHUD3D";
 import { profile } from "@/lib/portfolio";
+import { defaultOgImage } from "@/lib/seo";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -47,6 +52,7 @@ export const metadata: Metadata = {
     "desenvolvimento micro-saas",
     "sistemas web sob medida",
     "interfaces 3D Three.js",
+    "criação de site 3d",
     "desenvolvedor React Native Expo",
     "desenvolvimento rápido com IA Cursor Claude",
     "Adilson Adriano",
@@ -57,7 +63,10 @@ export const metadata: Metadata = {
   creator: profile.name,
   publisher: profile.name,
   category: "technology",
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": `${profile.site}/feed.xml` },
+  },
   robots: {
     index: true,
     follow: true,
@@ -76,13 +85,13 @@ export const metadata: Metadata = {
     title: "Adilson Adriano | Sites Profissionais, Sistemas Web, SaaS & 3D",
     description,
     siteName: "Adilson Adriano",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
+    images: [defaultOgImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Adilson Adriano | Sites, Sistemas Web, Ferramentas SaaS & 3D",
     description,
-    images: ["/opengraph-image"],
+    images: [`${profile.site}/opengraph-image`],
   },
 };
 
@@ -98,15 +107,20 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
       <body>
-        <JsonLd />
-        <a className="skip-link" href="#main">
-          Pular para o conteúdo
-        </a>
-        <Navbar />
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <FloatingCTA />
+        <GlobalJsonLd />
+        <World3DProvider>
+          <World3DCanvas />
+          <a className="skip-link" href="#main">
+            Pular para o conteúdo
+          </a>
+          <Navbar />
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+          <Footer />
+          <SpatialHUD3D />
+          <FloatingCTA />
+        </World3DProvider>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-2SGKSNY82F"
           strategy="afterInteractive"

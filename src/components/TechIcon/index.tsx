@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import {
   SiClaude,
+  SiCloudflare,
   SiEslint,
   SiExpo,
   SiExpress,
@@ -129,6 +130,7 @@ const TECH_REGISTRY: Record<string, TechEntry> = {
   "Framer Motion": { icon: SiFramer, color: "#e879f9" },
   "Radix UI": { icon: SiRadixui, color: "#e2e8f0" },
   Vercel: { icon: SiVercel, color: "#ffffff" },
+  "Cloudflare Pages": { icon: SiCloudflare, color: "#f38020" },
   Render: { icon: SiRender, color: "#46e3b7" },
   GitHub: { icon: SiGithub, color: "#e2e8f0" },
   Git: { icon: SiGit, color: "#f05032" },

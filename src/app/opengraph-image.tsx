@@ -56,7 +56,7 @@ export default function Image() {
               fontWeight: 700,
             }}
           >
-            +300 ferramentas no ar
+            +400 ferramentas no ar
           </div>
         </div>
 

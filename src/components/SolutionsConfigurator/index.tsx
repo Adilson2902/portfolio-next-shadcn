@@ -230,7 +230,7 @@ const TOOL_SHOWCASE: ToolShowcaseItem[] = [
     badge: "Produto & Renda Extra",
     icon: Layers,
     description:
-      "Plataforma temática com calculadoras e utilitários online (no formato do Toolspace com +300 ferramentas) para atrair audiência e monetizar.",
+      "Plataforma temática com calculadoras e utilitários online (no formato do Toolspace com +400 ferramentas) para atrair audiência e monetizar.",
     highlight: "Ativo digital próprio para assinaturas ou anúncios",
     whatsappText:
       "Olá, Adilson! Quero conversar sobre criar um Hub de Ferramentas ou Micro-SaaS de nicho.",

@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Card3D, Spotlight } from "aura-ui-effects";
 import { Button } from "aura-ui-components";
@@ -61,11 +62,17 @@ export default function Projects() {
           <p className="eyebrow">Portfólio selecionado</p>
           <h2 id="projects-title">Código com contexto.</h2>
         </div>
-        <p>
-          Produtos próprios em operação e soluções prontas para adaptar a
-          diferentes nichos: o problema, o escopo e a tecnologia por trás de
-          cada entrega.
-        </p>
+        <div className="insights-heading-aside">
+          <p>
+            Produtos próprios em operação e soluções prontas para adaptar a
+            diferentes nichos: o problema, o escopo e a tecnologia por trás de
+            cada entrega.
+          </p>
+          <Link href="/projetos" className="insights-all-link">
+            <span>Explorar estudos de caso</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       <div
@@ -174,6 +181,13 @@ export default function Projects() {
                           Deploy pausado
                         </span>
                       )}
+                      <Link
+                        className="project-case-link"
+                        href={`/projetos/${p.slug}`}
+                      >
+                        Estudo de caso
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
                       <a
                         className="project-similar-link"
                         href={buildSimilarProjectHref(p)}
