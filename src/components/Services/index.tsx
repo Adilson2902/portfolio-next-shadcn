@@ -2,34 +2,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
-  Bot,
   Box,
-  Calculator,
   Check,
-  Globe,
-  Layers,
   MessageCircle,
-  PanelsTopLeft,
-  Smartphone,
-  type LucideIcon,
 } from "lucide-react";
 import { BorderBeam, Card3D, Spotlight } from "aura-ui-effects";
+import { ServiceIcon } from "@/components/ServiceIcon";
 import { profile } from "@/lib/portfolio";
-import {
-  featured3DService,
-  homeCoreServices,
-  type ServiceIconId,
-} from "@/lib/services";
-
-const SERVICE_ICONS: Record<ServiceIconId, LucideIcon> = {
-  globe: Globe,
-  box: Box,
-  calculator: Calculator,
-  panels: PanelsTopLeft,
-  bot: Bot,
-  smartphone: Smartphone,
-  layers: Layers,
-};
+import { featured3DService, homeCoreServices } from "@/lib/services";
 
 export default function Services() {
   const featuredWhatsappHref = `${profile.whatsapp}?text=${encodeURIComponent(
@@ -93,10 +73,10 @@ export default function Services() {
               <span>Ver detalhes do serviço 3D</span>
               <ArrowRight size={15} aria-hidden="true" />
             </Link>
-            <a href="#studio-3d" className="button secondary">
+            <Link href="/#studio-3d" className="button secondary">
               <Box size={15} aria-hidden="true" />
               <span>Testar no Estúdio 3D</span>
-            </a>
+            </Link>
             <a
               href={featuredWhatsappHref}
               target="_blank"
@@ -114,7 +94,6 @@ export default function Services() {
 
       <div className="service-grid">
         {homeCoreServices.map((s) => {
-          const Icon = SERVICE_ICONS[s.iconId];
           const whatsappHref = `${profile.whatsapp}?text=${encodeURIComponent(s.whatsappText)}`;
 
           return (
@@ -128,7 +107,7 @@ export default function Services() {
                 <article className="service-card service-card-3d">
                   <div className="service-card-top">
                     <span className="service-icon-badge" aria-hidden="true">
-                      <Icon size={22} />
+                      <ServiceIcon iconId={s.iconId} size={22} />
                     </span>
                     <div className="service-meta">
                       <span className="service-number">{s.number}</span>

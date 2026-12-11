@@ -1,35 +1,23 @@
-import type { CSSProperties } from "react";
-import { Card3D } from "aura-ui-effects";
-import { TechIcon, getTechMeta } from "@/components/TechIcon";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Check, Code2, FileText } from "lucide-react";
+import { Card3D, Spotlight } from "aura-ui-effects";
+import { profile, resume } from "@/lib/portfolio";
 
-const CORE_SKILLS = [
-  "React",
-  "Next.js",
-  "React Native",
-  "TypeScript",
-  "Tailwind CSS",
-  "Expo",
-  "Three.js",
-  "Aura UI",
-  "Supabase",
-  "Google Gemini",
-];
-
-const DELIVERY_PILLARS = [
+const ENGINEERING_PILLARS = [
   {
-    title: "Sites e funis comerciais",
+    title: "22 Subdomínios & +400 Ferramentas",
     description:
-      "Páginas rápidas, responsivas e estruturadas para aparecer no Google e conduzir visitantes ao contato no WhatsApp.",
+      "Arquitetura modular em Next.js, React 19 e TypeScript validada em 22 subdomínios ativos (*.toolspace.com.br), +400 ferramentas online, SEO programático e testes automatizados.",
   },
   {
-    title: "Ferramentas e Micro-SaaS",
+    title: "Aura UI (MCP) & Experiências 3D",
     description:
-      "Calculadoras interativas e utilitários — na linha das +400 ferramentas do Toolspace — para gerar leads e produtos digitais próprios.",
+      "Autor do Aura UI (154 componentes web, 44 efeitos 3D CSS, 4 cenas WebGL, 69 comp. React Native, 33 temas, CLI e MCP) e cenas WebGL/Three.js em Valen Rush, FIPE 3D e Fitness 3D.",
   },
   {
-    title: "Interfaces 3D e Design System",
+    title: "Rust, Full-Stack & Tempo Real",
     description:
-      "Camadas interativas com Three.js, Motion e Aura UI para elevar a percepção da marca sem abrir mão da leveza no mobile.",
+      "IDE em Rust com Kanban e agentes de código em CLI (toolspaceDev), apps React Native/Expo e backends com Node.js, NestJS, Express, Socket.io, Supabase e PostgreSQL.",
   },
 ];
 
@@ -41,29 +29,19 @@ export function Skills() {
       aria-labelledby="about-title"
     >
       <div>
-        <p className="eyebrow">Sobre o meu trabalho</p>
+        <p className="eyebrow">Sobre, Engenharia &amp; Currículo</p>
         <h2 id="about-title">
-          Engenharia web, 3D e
+          Engenharia web, mobile e 3D
           <br />
-          produto digital no ar.
+          com foco em produto real.
         </h2>
       </div>
       <div>
-        <p className="about-intro">
-          Sou Adilson Adriano, desenvolvedor front-end e criador de produtos
-          digitais. Transformo objetivos de negócio em sites, sistemas web,
-          ferramentas online e aplicativos mobile com foco em clareza e
-          resultado.
-        </p>
-        <p>
-          Da operação do Toolspace com mais de 400 ferramentas gratuitas à
-          publicação do design system Aura UI, cada entrega une arquitetura
-          organizada, SEO técnico, estética 3D e manutenção simples para crescer
-          com o seu projeto.
-        </p>
+        <p className="about-intro">{profile.headline}</p>
+        <p>{resume.summaryPt}</p>
 
         <div className="about-pillars">
-          {DELIVERY_PILLARS.map((pillar) => (
+          {ENGINEERING_PILLARS.map((pillar) => (
             <Card3D key={pillar.title} maxTilt={8} scale={1.015}>
               <article className="about-pillar-card">
                 <h3>{pillar.title}</h3>
@@ -73,26 +51,53 @@ export function Skills() {
           ))}
         </div>
 
-        <ul className="tags skills-tags" aria-label="Tecnologias utilizadas">
-          {CORE_SKILLS.map((t) => {
-            const { color } = getTechMeta(t);
-            return (
-              <li
-                key={t}
-                className="tech-tag-item"
-                style={
-                  {
-                    "--tech-color": color,
-                    borderColor: `${color}44`,
-                  } as CSSProperties
-                }
-              >
-                <TechIcon name={t} size={15} className="tech-tag-icon" />
-                {t}
+        <Spotlight className="article-cta-box" size={420} intensity={0.12}>
+          <p className="eyebrow">
+            <span className="status-dot" aria-hidden="true" />
+            Currículo pronto para recrutadores · {resume.locationLabel}
+          </p>
+          <h3>Resumo estruturado em formato ATS e PDF A4.</h3>
+          <p>{resume.availabilityLabel}.</p>
+          <ul
+            className="service-deliverables"
+            aria-label="Diferenciais verificáveis de engenharia"
+          >
+            {resume.coreDifferentialsPt.slice(0, 3).map((item) => (
+              <li key={item}>
+                <Check size={14} aria-hidden="true" />
+                <span>{item}</span>
               </li>
-            );
-          })}
-        </ul>
+            ))}
+          </ul>
+          <div className="actions">
+            <Link className="button primary" href="/curriculo">
+              <FileText size={16} aria-hidden="true" />
+              <span>Abrir Currículo / CV</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <a
+              className="button secondary"
+              href={profile.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>LinkedIn</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+              <span className="sr-only"> (abre em nova aba)</span>
+            </a>
+            <a
+              className="button secondary"
+              href={profile.github}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Code2 size={15} aria-hidden="true" />
+              <span>GitHub</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+              <span className="sr-only"> (abre em nova aba)</span>
+            </a>
+          </div>
+        </Spotlight>
       </div>
     </section>
   );

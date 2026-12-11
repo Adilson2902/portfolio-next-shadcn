@@ -19,6 +19,40 @@ export interface ProjectSculptureProps {
   zoom: number;
   targetRotRef: MutableRefObject<SculptureRotationState>;
   isDraggingRef: MutableRefObject<boolean>;
+  onContextLost?: () => void;
+  onContextRestored?: () => void;
+}
+
+function StudioContextMonitor({
+  onContextLost,
+  onContextRestored,
+}: {
+  onContextLost?: () => void;
+  onContextRestored?: () => void;
+}) {
+  const { gl } = useThree();
+
+  useEffect(() => {
+    const dom = gl.domElement;
+    if (!dom) return;
+
+    const handleLost = (event: Event) => {
+      event.preventDefault();
+      onContextLost?.();
+    };
+    const handleRestored = () => {
+      onContextRestored?.();
+    };
+
+    dom.addEventListener("webglcontextlost", handleLost);
+    dom.addEventListener("webglcontextrestored", handleRestored);
+    return () => {
+      dom.removeEventListener("webglcontextlost", handleLost);
+      dom.removeEventListener("webglcontextrestored", handleRestored);
+    };
+  }, [gl, onContextLost, onContextRestored]);
+
+  return null;
 }
 
 function setStudioEnvironment(
@@ -108,6 +142,11 @@ function HubSculpture({
     return items;
   }, []);
 
+  const instancedArgs = useMemo<[undefined, undefined, number]>(
+    () => [undefined, undefined, gridOffsets.length],
+    [gridOffsets.length],
+  );
+
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     const ex = explodeRef.current;
@@ -154,10 +193,7 @@ function HubSculpture({
 
   return (
     <group>
-      <instancedMesh
-        ref={instancedRef}
-        args={[undefined, undefined, gridOffsets.length]}
-      >
+      <instancedMesh ref={instancedRef} args={instancedArgs}>
         <boxGeometry args={[1, 1, 1]} />
         <meshPhysicalMaterial
           color={accent}
@@ -818,6 +854,486 @@ function EventSculpture({
   );
 }
 
+function IdeSculpture({
+  accent,
+  xray,
+  explodeRef,
+}: {
+  accent: string;
+  xray: boolean;
+  explodeRef: MutableRefObject<number>;
+}) {
+  const columnsRef = useRef<THREE.Group>(null);
+  const coreRef = useRef<THREE.Mesh>(null);
+  const mainBranchRef = useRef<THREE.Mesh>(null);
+  const prBranchRef = useRef<THREE.Mesh>(null);
+  const commitsRef = useRef<THREE.Group>(null);
+  const activeCardRef = useRef<THREE.Mesh>(null);
+
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const t = state.clock.getElapsedTime();
+    const ex = explodeRef.current;
+
+    if (columnsRef.current) {
+      const colSpread = 0.78 + ex * 0.42;
+      columnsRef.current.children.forEach((col, idx) => {
+        const lane = idx - 1;
+        const targetX = lane * colSpread;
+        const targetZ = (idx === 1 ? 0.14 : -0.06) + (lane === 0 ? ex * 0.28 : -ex * 0.14);
+        const targetY = Math.sin(t * 1.35 + idx * 0.9) * 0.05;
+        col.position.x = THREE.MathUtils.damp(col.position.x, targetX, 7.5, dt);
+        col.position.y = THREE.MathUtils.damp(col.position.y, targetY, 7.5, dt);
+        col.position.z = THREE.MathUtils.damp(col.position.z, targetZ, 7.5, dt);
+        col.rotation.y = THREE.MathUtils.damp(
+          col.rotation.y,
+          -lane * (0.16 + ex * 0.12),
+          7.5,
+          dt,
+        );
+      });
+    }
+
+    if (activeCardRef.current) {
+      activeCardRef.current.position.z = THREE.MathUtils.damp(
+        activeCardRef.current.position.z,
+        0.11 + ex * 0.28 + Math.sin(t * 2.4) * 0.025,
+        8,
+        dt,
+      );
+    }
+
+    if (coreRef.current) {
+      const pulse = 1 + Math.sin(t * 2.6) * 0.08 + ex * 0.14;
+      coreRef.current.scale.setScalar(
+        THREE.MathUtils.damp(coreRef.current.scale.x, pulse, 8, dt),
+      );
+      coreRef.current.position.y = THREE.MathUtils.damp(
+        coreRef.current.position.y,
+        0.72 + ex * 0.42,
+        7.5,
+        dt,
+      );
+      coreRef.current.rotation.y = t * 0.95;
+      coreRef.current.rotation.x = t * 0.55;
+    }
+
+    if (mainBranchRef.current) {
+      mainBranchRef.current.rotation.z = t * 0.45;
+      const ringScale = 1 + ex * 0.18;
+      mainBranchRef.current.scale.setScalar(
+        THREE.MathUtils.damp(mainBranchRef.current.scale.x, ringScale, 7, dt),
+      );
+    }
+
+    if (prBranchRef.current) {
+      prBranchRef.current.rotation.z = -t * 0.6;
+      const prScale = 1 + ex * 0.24;
+      prBranchRef.current.scale.setScalar(
+        THREE.MathUtils.damp(prBranchRef.current.scale.x, prScale, 7, dt),
+      );
+    }
+
+    if (commitsRef.current) {
+      commitsRef.current.rotation.y = t * 0.72;
+      commitsRef.current.rotation.x = 0.42;
+      const orbitScale = 1 + ex * 0.22;
+      commitsRef.current.scale.setScalar(
+        THREE.MathUtils.damp(commitsRef.current.scale.x, orbitScale, 7, dt),
+      );
+    }
+  });
+
+  const lanes = [
+    {
+      frameColor: "#1e1b4b",
+      cardColors: ["#6366f1", "#475569", "#818cf8"],
+    },
+    {
+      frameColor: "#162044",
+      cardColors: [accent, "#fb923c", "#38bdf8"],
+    },
+    {
+      frameColor: "#12263a",
+      cardColors: ["#34d399", "#22d3ee", "#a855f7"],
+    },
+  ];
+
+  return (
+    <group>
+      {/* 3D Floating Kanban Board Panels */}
+      <group ref={columnsRef}>
+        {lanes.map((lane, colIdx) => (
+          <group key={colIdx} position={[(colIdx - 1) * 0.78, 0, 0]}>
+            <mesh>
+              <boxGeometry args={[0.62, 1.18, 0.06]} />
+              <meshPhysicalMaterial
+                color={lane.frameColor}
+                metalness={0.55}
+                roughness={0.2}
+                clearcoat={0.9}
+                transparent
+                opacity={xray ? 0.9 : 0.78}
+                wireframe={xray}
+              />
+            </mesh>
+            {lane.cardColors.map((cardColor, cardIdx) => {
+              const isHeroCard = colIdx === 1 && cardIdx === 0;
+              return (
+                <mesh
+                  key={cardIdx}
+                  ref={isHeroCard ? activeCardRef : undefined}
+                  position={[0, 0.34 - cardIdx * 0.34, isHeroCard ? 0.11 : 0.065]}
+                >
+                  <boxGeometry args={[0.48, 0.22, isHeroCard ? 0.08 : 0.05]} />
+                  <meshPhysicalMaterial
+                    color={cardColor}
+                    emissive={cardColor}
+                    emissiveIntensity={isHeroCard ? 0.75 : 0.38}
+                    metalness={0.5}
+                    roughness={0.22}
+                    clearcoat={0.85}
+                    wireframe={xray}
+                  />
+                </mesh>
+              );
+            })}
+          </group>
+        ))}
+      </group>
+
+      {/* Pulsing Rust Core */}
+      <mesh ref={coreRef} position={[0, 0.72, -0.22]}>
+        <dodecahedronGeometry args={[0.28, 0]} />
+        <meshPhysicalMaterial
+          color="#fb923c"
+          emissive="#ea580c"
+          emissiveIntensity={0.95}
+          metalness={0.85}
+          roughness={0.14}
+          clearcoat={1}
+          wireframe={xray}
+        />
+      </mesh>
+
+      {/* Orbital Git-Branch Tori */}
+      <mesh ref={mainBranchRef} rotation={[Math.PI / 2.4, 0.22, 0]}>
+        <torusGeometry args={[1.54, 0.022, 12, 72]} />
+        <meshStandardMaterial
+          color={accent}
+          emissive={accent}
+          emissiveIntensity={0.85}
+          wireframe={xray}
+        />
+      </mesh>
+      <mesh ref={prBranchRef} rotation={[-Math.PI / 2.9, -0.35, 0.4]}>
+        <torusGeometry args={[1.28, 0.018, 12, 64]} />
+        <meshStandardMaterial
+          color="#c084fc"
+          emissive="#a855f7"
+          emissiveIntensity={0.75}
+          wireframe={xray}
+        />
+      </mesh>
+
+      {/* Orbiting Commit Nodes */}
+      <group ref={commitsRef}>
+        {[0, 1, 2, 3].map((idx) => {
+          const angle = (idx / 4) * Math.PI * 2;
+          const colors = ["#fb923c", accent, "#34d399", "#a855f7"];
+          return (
+            <mesh
+              key={idx}
+              position={[Math.cos(angle) * 1.48, 0, Math.sin(angle) * 1.48]}
+            >
+              <sphereGeometry args={[0.075, 16, 16]} />
+              <meshStandardMaterial
+                color={colors[idx]}
+                emissive={colors[idx]}
+                emissiveIntensity={1.05}
+                wireframe={xray}
+              />
+            </mesh>
+          );
+        })}
+      </group>
+    </group>
+  );
+}
+
+function Game3dSculpture({
+  accent,
+  xray,
+  explodeRef,
+}: {
+  accent: string;
+  xray: boolean;
+  explodeRef: MutableRefObject<number>;
+}) {
+  const platformRef = useRef<THREE.Group>(null);
+  const spireRef = useRef<THREE.Mesh>(null);
+  const crystalRef = useRef<THREE.Mesh>(null);
+  const monolithsRef = useRef<THREE.Group>(null);
+  const energyRingRef = useRef<THREE.Mesh>(null);
+  const shardsRef = useRef<THREE.Group>(null);
+
+  const monolithAngles = useMemo(
+    () => [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75],
+    [],
+  );
+
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const t = state.clock.getElapsedTime();
+    const ex = explodeRef.current;
+
+    if (platformRef.current) {
+      platformRef.current.position.y = THREE.MathUtils.damp(
+        platformRef.current.position.y,
+        -0.46 - ex * 0.24,
+        7.5,
+        dt,
+      );
+      platformRef.current.rotation.y = t * 0.25;
+    }
+
+    if (spireRef.current) {
+      spireRef.current.position.y = THREE.MathUtils.damp(
+        spireRef.current.position.y,
+        -0.84 - ex * 0.54,
+        7.5,
+        dt,
+      );
+      spireRef.current.rotation.y = -t * 0.5;
+    }
+
+    if (crystalRef.current) {
+      const targetY = 0.26 + ex * 0.56 + Math.sin(t * 2.0) * 0.08;
+      crystalRef.current.position.y = THREE.MathUtils.damp(
+        crystalRef.current.position.y,
+        targetY,
+        8,
+        dt,
+      );
+      crystalRef.current.rotation.y = t * 1.1;
+      crystalRef.current.rotation.z = Math.sin(t * 0.9) * 0.14;
+    }
+
+    if (monolithsRef.current) {
+      const radius = 1.08 + ex * 0.52;
+      monolithsRef.current.children.forEach((pillar, idx) => {
+        const angle = monolithAngles[idx] + t * 0.18;
+        const targetX = Math.cos(angle) * radius;
+        const targetZ = Math.sin(angle) * radius;
+        const targetY = 0.06 + ex * 0.26 + Math.sin(t * 1.8 + idx * 1.4) * 0.1;
+        pillar.position.x = THREE.MathUtils.damp(pillar.position.x, targetX, 7, dt);
+        pillar.position.y = THREE.MathUtils.damp(pillar.position.y, targetY, 7, dt);
+        pillar.position.z = THREE.MathUtils.damp(pillar.position.z, targetZ, 7, dt);
+        pillar.rotation.y = -angle;
+        pillar.rotation.z = THREE.MathUtils.damp(
+          pillar.rotation.z,
+          0.12 + ex * 0.24,
+          7,
+          dt,
+        );
+      });
+    }
+
+    if (energyRingRef.current) {
+      energyRingRef.current.rotation.z = t * 0.85;
+      energyRingRef.current.rotation.x = 1.18 + Math.sin(t * 0.7) * 0.16;
+      const ringScale = 1 + ex * 0.2;
+      energyRingRef.current.scale.setScalar(
+        THREE.MathUtils.damp(energyRingRef.current.scale.x, ringScale, 7, dt),
+      );
+    }
+
+    if (shardsRef.current) {
+      shardsRef.current.rotation.y = -t * 1.05;
+      shardsRef.current.position.y = THREE.MathUtils.damp(
+        shardsRef.current.position.y,
+        0.24 + ex * 0.34,
+        7.5,
+        dt,
+      );
+    }
+  });
+
+  return (
+    <group>
+      {/* Crystalline Hexagonal Arena Platform */}
+      <group ref={platformRef} position={[0, -0.46, 0]}>
+        <mesh>
+          <cylinderGeometry args={[1.34, 1.08, 0.22, 6]} />
+          <meshPhysicalMaterial
+            color="#17112e"
+            metalness={0.72}
+            roughness={0.2}
+            clearcoat={0.9}
+            wireframe={xray}
+          />
+        </mesh>
+        <mesh position={[0, 0.12, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[1.22, 0.032, 10, 6]} />
+          <meshStandardMaterial
+            color={accent}
+            emissive={accent}
+            emissiveIntensity={1.0}
+            wireframe={xray}
+          />
+        </mesh>
+      </group>
+
+      {/* Inverted Energy Spire Under Platform */}
+      <mesh ref={spireRef} position={[0, -0.84, 0]} rotation={[Math.PI, 0, 0]}>
+        <coneGeometry args={[0.68, 0.56, 6]} />
+        <meshPhysicalMaterial
+          color={accent}
+          emissive={accent}
+          emissiveIntensity={0.45}
+          metalness={0.65}
+          roughness={0.18}
+          wireframe={xray}
+        />
+      </mesh>
+
+      {/* Central Levitating Arena Crystal */}
+      <mesh ref={crystalRef} position={[0, 0.26, 0]}>
+        <octahedronGeometry args={[0.42, 0]} />
+        <meshPhysicalMaterial
+          color="#ffffff"
+          emissive={accent}
+          emissiveIntensity={0.9}
+          metalness={0.82}
+          roughness={0.1}
+          clearcoat={1}
+          iridescence={1}
+          wireframe={xray}
+        />
+      </mesh>
+
+      {/* 4 Floating Combat / World Monoliths */}
+      <group ref={monolithsRef}>
+        {monolithAngles.map((angle, idx) => (
+          <mesh
+            key={idx}
+            position={[Math.cos(angle) * 1.08, 0.06, Math.sin(angle) * 1.08]}
+          >
+            <boxGeometry args={[0.24, 0.78 + (idx % 2) * 0.22, 0.24]} />
+            <meshPhysicalMaterial
+              color={idx % 2 === 0 ? accent : "#38bdf8"}
+              emissive={idx % 2 === 0 ? accent : "#0284c7"}
+              emissiveIntensity={0.55}
+              metalness={0.7}
+              roughness={0.18}
+              clearcoat={0.95}
+              wireframe={xray}
+            />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Orbital Energy Ring */}
+      <mesh ref={energyRingRef} position={[0, 0.2, 0]}>
+        <torusGeometry args={[1.56, 0.026, 12, 72]} />
+        <meshStandardMaterial
+          color="#fde68a"
+          emissive={accent}
+          emissiveIntensity={0.95}
+          wireframe={xray}
+        />
+      </mesh>
+
+      {/* Orbiting Energy Shards */}
+      <group ref={shardsRef} position={[0, 0.24, 0]}>
+        {[0, 1, 2, 3].map((idx) => {
+          const angle = (idx / 4) * Math.PI * 2;
+          return (
+            <mesh
+              key={idx}
+              position={[Math.cos(angle) * 1.46, Math.sin(angle) * 0.28, Math.sin(angle) * 1.46]}
+            >
+              <octahedronGeometry args={[0.1, 0]} />
+              <meshStandardMaterial
+                color={idx % 2 === 0 ? "#22d3ee" : accent}
+                emissive={idx % 2 === 0 ? "#06b6d4" : accent}
+                emissiveIntensity={1.15}
+                wireframe={xray}
+              />
+            </mesh>
+          );
+        })}
+      </group>
+    </group>
+  );
+}
+
+function renderProjectSculpture(
+  previewType: ProjectPreviewType,
+  accent: string,
+  xray: boolean,
+  explodeRef: MutableRefObject<number>,
+) {
+  switch (previewType) {
+    case "hub":
+      return (
+        <HubSculpture accent={accent} xray={xray} explodeRef={explodeRef} />
+      );
+    case "design-system":
+      return (
+        <DesignSystemSculpture
+          accent={accent}
+          xray={xray}
+          explodeRef={explodeRef}
+        />
+      );
+    case "realtime":
+      return (
+        <RealtimeSculpture
+          accent={accent}
+          xray={xray}
+          explodeRef={explodeRef}
+        />
+      );
+    case "ide":
+      return (
+        <IdeSculpture accent={accent} xray={xray} explodeRef={explodeRef} />
+      );
+    case "game3d":
+      return (
+        <Game3dSculpture accent={accent} xray={xray} explodeRef={explodeRef} />
+      );
+    case "dashboard":
+      return (
+        <DashboardSculpture
+          accent={accent}
+          xray={xray}
+          explodeRef={explodeRef}
+        />
+      );
+    case "marketplace":
+      return (
+        <MarketplaceSculpture
+          accent={accent}
+          xray={xray}
+          explodeRef={explodeRef}
+        />
+      );
+    case "booking":
+      return (
+        <BookingSculpture
+          accent={accent}
+          xray={xray}
+          explodeRef={explodeRef}
+        />
+      );
+    case "event":
+      return (
+        <EventSculpture accent={accent} xray={xray} explodeRef={explodeRef} />
+      );
+  }
+}
+
 export function ProjectSculpture3D({
   previewType,
   accent,
@@ -827,16 +1343,19 @@ export function ProjectSculpture3D({
   zoom,
   targetRotRef,
   isDraggingRef,
+  onContextLost,
+  onContextRestored,
 }: ProjectSculptureProps) {
   const rootRef = useRef<THREE.Group>(null);
   const explodeProgressRef = useRef(0);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    explodeProgressRef.current = THREE.MathUtils.lerp(
+    explodeProgressRef.current = THREE.MathUtils.damp(
       explodeProgressRef.current,
       exploded ? 1 : 0,
-      0.09,
+      5.6,
+      dt,
     );
 
     if (autoOrbit && !isDraggingRef.current) {
@@ -844,23 +1363,34 @@ export function ProjectSculpture3D({
     }
 
     if (rootRef.current) {
-      rootRef.current.rotation.y = THREE.MathUtils.lerp(
+      rootRef.current.rotation.y = THREE.MathUtils.damp(
         rootRef.current.rotation.y,
         targetRotRef.current.y,
-        0.12,
+        7.6,
+        dt,
       );
-      rootRef.current.rotation.x = THREE.MathUtils.lerp(
+      rootRef.current.rotation.x = THREE.MathUtils.damp(
         rootRef.current.rotation.x,
         targetRotRef.current.x,
-        0.12,
+        7.6,
+        dt,
       );
-      const nextScale = THREE.MathUtils.lerp(rootRef.current.scale.x, zoom, 0.12);
+      const nextScale = THREE.MathUtils.damp(
+        rootRef.current.scale.x,
+        zoom,
+        7.6,
+        dt,
+      );
       rootRef.current.scale.setScalar(nextScale);
     }
   });
 
   return (
     <>
+      <StudioContextMonitor
+        onContextLost={onContextLost}
+        onContextRestored={onContextRestored}
+      />
       <StudioEnvironment accent={accent} />
       <ambientLight intensity={0.55} />
       <pointLight position={[3.5, 3, 4]} intensity={42} distance={18} color={accent} />
@@ -878,49 +1408,7 @@ export function ProjectSculpture3D({
       />
 
       <group ref={rootRef} position={[0, 0.06, 0]}>
-        {previewType === "hub" ? (
-          <HubSculpture
-            accent={accent}
-            xray={xray}
-            explodeRef={explodeProgressRef}
-          />
-        ) : previewType === "design-system" ? (
-          <DesignSystemSculpture
-            accent={accent}
-            xray={xray}
-            explodeRef={explodeProgressRef}
-          />
-        ) : previewType === "realtime" ? (
-          <RealtimeSculpture
-            accent={accent}
-            xray={xray}
-            explodeRef={explodeProgressRef}
-          />
-        ) : previewType === "dashboard" ? (
-          <DashboardSculpture
-            accent={accent}
-            xray={xray}
-            explodeRef={explodeProgressRef}
-          />
-        ) : previewType === "marketplace" ? (
-          <MarketplaceSculpture
-            accent={accent}
-            xray={xray}
-            explodeRef={explodeProgressRef}
-          />
-        ) : previewType === "booking" ? (
-          <BookingSculpture
-            accent={accent}
-            xray={xray}
-            explodeRef={explodeProgressRef}
-          />
-        ) : (
-          <EventSculpture
-            accent={accent}
-            xray={xray}
-            explodeRef={explodeProgressRef}
-          />
-        )}
+        {renderProjectSculpture(previewType, accent, xray, explodeProgressRef)}
       </group>
 
       {/* Shared holographic plinth */}

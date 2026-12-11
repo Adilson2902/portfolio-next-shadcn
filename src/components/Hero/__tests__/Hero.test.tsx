@@ -3,45 +3,51 @@ import { Hero } from "../index";
 import { profile } from "@/lib/portfolio";
 
 describe("Hero", () => {
-  it("presents a single primary heading and clear routes to projects and contact", () => {
+  it("presents a single primary heading, engineer positioning, and 2 primary CTAs to CV and projects", () => {
     render(<Hero />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Adilson Adriano",
+      profile.name,
     );
+    expect(screen.getByText(/Maceió, AL — Brasil · Remoto/)).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: /Conhecer os projetos/i }),
+      screen.getByRole("link", { name: /Ver Currículo \/ CV/i }),
+    ).toHaveAttribute("href", "/curriculo");
+    expect(
+      screen.getByRole("link", { name: /Explorar Projetos/i }),
     ).toHaveAttribute("href", "#projects");
-    expect(
-      screen.getByRole("link", { name: /Conversar sobre um projeto/i }),
-    ).toHaveAttribute("href", "#contact");
+    // No sales WhatsApp button above the fold
+    expect(screen.queryByRole("link", { name: /Orçamento no WhatsApp/i })).toBeNull();
   });
 
-  it("exposes a direct WhatsApp quote CTA and verified LinkedIn URL", () => {
+  it("exposes verified GitHub, LinkedIn, and Contact routes", () => {
     render(<Hero />);
-    const whatsappLink = screen.getByRole("link", {
-      name: /Orçamento no WhatsApp/i,
-    });
-    expect(whatsappLink).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
       "href",
-      expect.stringContaining(`${profile.whatsapp}?text=`),
+      profile.github,
     );
-    expect(whatsappLink).toHaveAttribute("target", "_blank");
-    expect(whatsappLink).toHaveAttribute("rel", "noopener noreferrer");
-
     expect(screen.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute(
       "href",
       profile.linkedin,
     );
+    expect(screen.getByRole("link", { name: /Contato/i })).toHaveAttribute(
+      "href",
+      "#contact",
+    );
   });
 
-  it("renders the 3D portrait stage badges and stack strip without breaking accessibility", () => {
+  it("renders portrait framing cleanly with external meta strip and stack icons", () => {
     const { container } = render(<Hero />);
     expect(screen.getByAltText("Adilson Adriano")).toBeInTheDocument();
-    expect(
-      screen.getByText("Disponível p/ novos projetos"),
-    ).toBeInTheDocument();
-    expect(screen.getByText("400+ ferramentas no ar")).toBeInTheDocument();
+
+    const metaStrip = container.querySelector(".hero-portrait-meta");
+    expect(metaStrip).not.toBeNull();
+    expect(metaStrip).toHaveTextContent("Disponível · Remoto");
+    expect(metaStrip).toHaveTextContent("22 subdomínios · +400 ferramentas");
+
+    // Ensure portrait frame itself does not contain floating badges
+    const portraitFrame = container.querySelector(".portrait-frame");
+    expect(portraitFrame?.querySelector(".hero-portrait-meta")).toBeNull();
 
     const techPills = container.querySelectorAll(".portrait-tech-pill");
     expect(techPills).toHaveLength(6);
@@ -50,7 +56,7 @@ describe("Hero", () => {
     }
   });
 
-  it("opens print only after the visitor requests the résumé", () => {
+  it("opens print only after the visitor clicks the print PDF button", () => {
     const print = jest.spyOn(window, "print").mockImplementation(() => {});
     render(<Hero />);
     expect(print).not.toHaveBeenCalled();

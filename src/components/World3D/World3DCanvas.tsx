@@ -1,8 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useWorld3D } from "./World3DContext";
+import { WebGLErrorBoundary } from "./WebGLErrorBoundary";
 
 const WorldScene3D = dynamic(
   () => import("./WorldScene3D").then((m) => m.WorldScene3D),
@@ -12,6 +13,7 @@ const WorldScene3D = dynamic(
 export function World3DCanvas() {
   const { capabilities, is3DActive, preset } = useWorld3D();
   const [idleReady, setIdleReady] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
 
   const shouldMount = is3DActive && (!capabilities.compact || idleReady);
 
@@ -37,12 +39,30 @@ export function World3DCanvas() {
     return () => window.clearTimeout(timerId);
   }, [is3DActive, capabilities.compact, idleReady]);
 
-  if (!is3DActive) return null;
+  const handleContextLost = useCallback(() => {
+    setContextLost(true);
+  }, []);
+
+  const handleContextRestored = useCallback(() => {
+    setContextLost(false);
+  }, []);
+
+  if (!is3DActive || contextLost) return null;
 
   return (
-    <div className="world-3d-canvas" aria-hidden="true">
+    <div
+      className="world-3d-canvas world3d-layer no-print"
+      aria-hidden="true"
+    >
       {shouldMount ? (
-        <WorldScene3D compact={capabilities.compact} preset={preset} />
+        <WebGLErrorBoundary fallback={null} resetKey={preset}>
+          <WorldScene3D
+            compact={capabilities.compact}
+            preset={preset}
+            onContextLost={handleContextLost}
+            onContextRestored={handleContextRestored}
+          />
+        </WebGLErrorBoundary>
       ) : null}
     </div>
   );

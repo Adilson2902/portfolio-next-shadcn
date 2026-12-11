@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import {
   ArrowUpRight,
   CheckCircle2,
+  Code2,
   Cpu,
-  MessageCircle,
+  FileText,
   Rocket,
   ShieldCheck,
   Sparkles,
@@ -24,8 +26,8 @@ interface WorkflowStage {
   icon: LucideIcon;
   accent: string;
   tools: string[];
-  clientInput: string;
-  clientOutput: string;
+  technicalFocus: string;
+  productionOutcome: string;
   advantage: string;
   codeSnippet: string[];
 }
@@ -34,86 +36,89 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
   {
     id: "scope",
     step: "01",
-    title: "Escopo & Protótipo Rápido",
+    title: "Arquitetura & Contratos Tipados",
     shortDesc:
-      "Estrutura de oferta, copy comercial e jornada para WhatsApp/Google sem semanas de espera.",
+      "Modelagem de domínios, contratos TypeScript estritos e rotas semânticas antes da implementação.",
     icon: Sparkles,
     accent: "#38bdf8",
-    tools: ["Claude", "ChatGPT / OpenAI", "Google Gemini", "Perplexity"],
-    clientInput:
-      "Objetivo do negócio, serviços prioritários e referências visuais.",
-    clientOutput:
-      "Arquitetura das páginas, hierarquia de SEO e fluxo de conversão pronto para validar.",
+    tools: ["TypeScript", "Next.js", "Claude", "ChatGPT / OpenAI"],
+    technicalFocus:
+      "Requisitos funcionais, separação entre dados, componentes e camadas de SEO/acessibilidade.",
+    productionOutcome:
+      "Esquemas previsíveis, zero acoplamento desnecessário e base fácil de manter em equipe.",
     advantage:
-      "Claude e ChatGPT aceleram modelagem de copy, casos de uso e estrutura sem travar em reuniões infinitas.",
+      "Claude e ChatGPT aceleram exploração de trade-offs e casos de borda enquanto a arquitetura permanece sob critério de engenharia.",
     codeSnippet: [
-      "$ cursor-plan --goal 'site-comercial-e-funil-whatsapp'",
-      "✓ Mapeando intenção de busca local + palavras-chave",
-      "✓ Definindo CTA WhatsApp contextual e simulador de leads",
-      "→ Protótipo navegável validado antes do build final",
+      "$ arch-plan --mode strict-ts --routes static-export",
+      "✓ Contratos de dados unificados em src/lib/portfolio.ts",
+      "✓ Rotas canônicas, JSON-LD contextual e semântica HTML",
+      "→ Base modular pronta para escalar em web, mobile e API",
     ],
   },
   {
     id: "build",
     step: "02",
-    title: "Construção Acelerada em Código Real",
+    title: "Implementação, Design System & Web 3D",
     shortDesc:
-      "Componentes 3D próprios em Next.js, TypeScript e Aura UI gerados e refinados em alta velocidade.",
+      "Componentes reutilizáveis do Aura UI, React 19, Next.js 16 e cenas Three.js com orçamento mobile.",
     icon: Cpu,
     accent: "#a855f7",
-    tools: ["Cursor", "Next.js", "TypeScript", "Aura UI", "Three.js"],
-    clientInput: "Aprovação do layout inicial e materiais da marca.",
-    clientOutput:
-      "Interface 3D rápida no celular, código limpo próprio e componentes reutilizáveis.",
+    tools: ["Cursor", "React", "Next.js", "Aura UI", "Three.js"],
+    technicalFocus:
+      "Componentização limpa, isolamento de client boundaries e renderização WebGL segura para GPU mobile.",
+    productionOutcome:
+      "UI fluida com fallback gracioso, reduced-motion respeitado e tokens consistentes via Tailwind v4.",
     advantage:
-      "No Cursor, cada componente nasce sobre a base testada do Aura UI e do Toolspace — evitando templates pesados.",
+      "No Cursor, cada entrega reutiliza pacotes versionados do Aura UI e padrões validados do Toolspace em vez de código descartável.",
     codeSnippet: [
-      "$ cursor-build --stack next16,ts,aura-ui,three",
-      "✓ Gerando componentes 3D + Preview isométrico",
-      "✓ Otimizando WebGL mobile (idle-mount + low-power)",
-      "→ Interface 100% personalizada sem bloqueio de plataforma",
+      "$ build-ui --stack next16,react19,aura-ui,threejs",
+      "✓ Pacotes npm aura-ui-* integrados com tree-shaking",
+      "✓ WebGL progressivo (client-only, DPR adaptativo, pausa fora da tela)",
+      "→ Interface 3D marcante com primeira pintura leve",
     ],
   },
   {
     id: "quality",
     step: "03",
-    title: "Qualidade, SEO & Testes Automatizados",
+    title: "Qualidade, Testes & Acessibilidade",
     shortDesc:
-      "Código auditado, responsivo no celular, dados estruturados e suítes automatizadas.",
+      "TypeScript strict, ESLint limpo, testes automatizados em Jest/Testing Library e auditoria de contraste.",
     icon: ShieldCheck,
     accent: "#34d399",
     tools: ["Jest", "Testing Library", "ESLint", "TypeScript"],
-    clientInput: "Revisão rápida nos dispositivos reais (celular e desktop).",
-    clientOutput:
-      "Build limpo com TypeScript estrito, testes automatizados, JSON-LD e Core Web Vitals em dia.",
+    technicalFocus:
+      "Cobertura de fluxos críticos, semântica ARIA, navegação por teclado e integridade factual de dados.",
+    productionOutcome:
+      "Build determinístico com 0 erros de tipagem, 0 warnings de lint e regressões bloqueadas antes do deploy.",
     advantage:
-      "Velocidade sem gambiarra: a IA auxilia na cobertura de bordas e revisão, e os testes garantem estabilidade.",
+      "Velocidade com IA só gera valor real quando acompanhada de revisão estrita, tipagem forte e suíte de testes automatizados.",
     codeSnippet: [
-      "$ npm run typecheck && npm test && npm run lint",
+      "$ npm run typecheck && npm run lint && npm test",
       "✓ TypeScript strict: 0 erros",
-      "✓ Jest + Testing Library: fluxos de conversão validados",
-      "→ Pronto para indexação no Google, ChatGPT, Claude e Perplexity",
+      "✓ ESLint 9: 0 erros · 0 warnings",
+      "✓ Jest + Testing Library: fluxos e contratos validados",
     ],
   },
   {
     id: "deploy",
     step: "04",
-    title: "Deploy Contínuo & Escala",
+    title: "Exportação Estática & Edge CDN",
     shortDesc:
-      "Publicação com HTTPS, sitemap, llms.txt e base pronta para crescer em ferramentas ou SaaS.",
+      "Build estático otimizado (out/) na Cloudflare Pages com headers de segurança, cache e observabilidade.",
     icon: Rocket,
     accent: "#f472b6",
-    tools: ["Vercel", "Supabase", "Expo", "GitHub"],
-    clientInput: "Domínio próprio e WhatsApp oficial para atendimento.",
-    clientOutput:
-      "Site ou ferramenta no ar com SSL, OpenGraph, sitemap.xml, llms.txt e autonomia para evoluir.",
+    tools: ["Cloudflare Pages", "GitHub", "Supabase", "Expo"],
+    technicalFocus:
+      "Exportação estática (output: 'export'), redirecionamento 301 de domínio canônico e entrega global na edge.",
+    productionOutcome:
+      "Aplicações no ar em HTTPS com baixa latência, sitemap XML, RSS 2.0, llms.txt e manutenção previsível.",
     advantage:
-      "Seu site não fica preso a mensalidades de construtores limitados — você tem código real pronto para escalar.",
+      "Publicação automatizada na Cloudflare Pages reduz superfície operacional e entrega HTML pré-renderizado direto da borda.",
     codeSnippet: [
-      "$ vercel --prod --domain adilson.toolspace.com.br",
-      "✓ Sitemap XML, robots.txt & /llms.txt publicados",
-      "✓ OpenGraph dinâmico + Schema JSON-LD ativos",
-      "→ Ecossistema pronto para captar clientes e evoluir",
+      "$ npm run build # Next.js output: 'export' -> out/",
+      "✓ Cloudflare Pages deploy: adilson.toolspace.com.br",
+      "✓ _middleware.ts (301 canonical) + _headers + sitemap.xml",
+      "→ Ecossistema em produção monitorado e pronto para evoluir",
     ],
   },
 ];
@@ -121,15 +126,10 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
 const AI_BADGES = ["Cursor", "Claude", "ChatGPT / OpenAI", "Google Gemini"];
 
 export default function DeliveryVelocity() {
-  const [activeStageId, setActiveStageId] = useState<string>("build");
+  const [activeStageId, setActiveStageId] = useState<string>("quality");
   const activeStage =
     WORKFLOW_STAGES.find((stage) => stage.id === activeStageId) ??
     WORKFLOW_STAGES[0];
-
-  const whatsappMessage = encodeURIComponent(
-    `Olá, Adilson! Vi como você usa Cursor, Claude e GPT na etapa "${activeStage.title}" para entregar rápido com qualidade. Quero acelerar meu projeto!`,
-  );
-  const whatsappHref = `${profile.whatsapp}?text=${whatsappMessage}`;
 
   return (
     <section
@@ -139,20 +139,21 @@ export default function DeliveryVelocity() {
     >
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Engenharia acelerada por IA</p>
+          <p className="eyebrow">Engenharia, Qualidade &amp; Arquitetura</p>
           <h2 id="velocity-title">
-            Velocidade de IA.
+            Velocidade com IA.
             <br />
             Rigor de engenharia.
           </h2>
         </div>
         <p>
-          Uso <strong>Cursor</strong>, <strong>Claude</strong>,{" "}
-          <strong>ChatGPT</strong> e <strong>Google Gemini</strong> combinados
-          ao design system próprio <strong>Aura UI</strong> e à experiência do{" "}
-          <strong>Toolspace</strong> (+400 ferramentas no ar) para transformar
-          sua ideia em produto publicado mais rápido — sem abrir mão de código
-          limpo, SEO e testes.
+          Combino <strong>Cursor</strong>, <strong>Claude</strong>,{" "}
+          <strong>ChatGPT</strong> e <strong>Google Gemini</strong> a{" "}
+          <strong>TypeScript estrito</strong>, design system próprio (
+          <strong>Aura UI</strong>) e testes automatizados em{" "}
+          <strong>Jest / Testing Library</strong> — acelerando entregas sem abrir
+          mão de código limpo, acessibilidade e deploy estável na Cloudflare
+          Pages.
         </p>
       </div>
 
@@ -160,7 +161,7 @@ export default function DeliveryVelocity() {
         <div
           className="velocity-pipeline"
           role="group"
-          aria-label="Etapas de entrega acelerada por IA"
+          aria-label="Etapas do fluxo de engenharia e qualidade"
         >
           {WORKFLOW_STAGES.map((stage) => {
             const Icon = stage.icon;
@@ -213,7 +214,7 @@ export default function DeliveryVelocity() {
                 </div>
                 <span className="velocity-chrome-path">
                   <Terminal size={12} aria-hidden="true" />
-                  cursor://workflow-producao
+                  engineering://pipeline-producao
                 </span>
                 <span className="velocity-chrome-status">
                   Etapa {activeStage.step}
@@ -244,12 +245,12 @@ export default function DeliveryVelocity() {
 
               <div className="velocity-io-grid" data-depth="3">
                 <div className="velocity-io-box">
-                  <span>O que entra</span>
-                  <p>{activeStage.clientInput}</p>
+                  <span>Foco técnico</span>
+                  <p>{activeStage.technicalFocus}</p>
                 </div>
                 <div className="velocity-io-box">
-                  <span>O que você recebe</span>
-                  <p>{activeStage.clientOutput}</p>
+                  <span>Resultado em produção</span>
+                  <p>{activeStage.productionOutcome}</p>
                 </div>
               </div>
 
@@ -257,21 +258,27 @@ export default function DeliveryVelocity() {
                 <p className="velocity-guarantee">
                   <CheckCircle2 size={15} aria-hidden="true" />
                   <span>
-                    Entrega ágil com código próprio, SEO e zero dependência de
-                    construtores lentos.
+                    Código versionado, tipagem estrita, testes automatizados e
+                    deploy estático na Cloudflare Pages.
                   </span>
                 </p>
-                <a
-                  className="button primary velocity-cta-btn"
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircle size={17} aria-hidden="true" />
-                  <span>Acelerar meu projeto no WhatsApp</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                  <span className="sr-only"> (abre em nova aba)</span>
-                </a>
+                <div className="actions">
+                  <a
+                    className="button primary velocity-cta-btn"
+                    href={profile.githubRepo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Code2 size={16} aria-hidden="true" />
+                    <span>Inspecionar código no GitHub</span>
+                    <ArrowUpRight size={15} aria-hidden="true" />
+                    <span className="sr-only"> (abre em nova aba)</span>
+                  </a>
+                  <Link className="button secondary" href="/curriculo">
+                    <FileText size={16} aria-hidden="true" />
+                    <span>Ver Currículo</span>
+                  </Link>
+                </div>
               </div>
             </div>
           </BorderBeam>

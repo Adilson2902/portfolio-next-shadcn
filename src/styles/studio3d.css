@@ -1,0 +1,678 @@
+/* ==========================================================================
+   Persistent Scroll-Choreographed 3D Universe & Spatial HUD
+   ========================================================================== */
+.world-3d-canvas,
+.world3d-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.world-3d-canvas canvas,
+.world3d-layer canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.spatial-hud,
+.spatial-hud-3d {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  max-width: calc(100vw - 40px);
+  border-radius: 999px;
+  background: rgba(12, 8, 26, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(167, 139, 250, 0.34);
+  box-shadow:
+    0 16px 36px -14px rgba(0, 0, 0, 0.85),
+    0 0 22px -8px rgba(139, 92, 246, 0.45);
+  color: #ede9fe;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition:
+    padding 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.spatial-hud.is-collapsed,
+.spatial-hud-3d.is-collapsed {
+  padding: 4px;
+  gap: 0;
+}
+
+.spatial-hud-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.2);
+  border: 1px solid rgba(167, 139, 250, 0.36);
+  color: #f3efff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.spatial-hud-toggle:hover {
+  background: rgba(139, 92, 246, 0.36);
+  border-color: rgba(196, 181, 253, 0.72);
+  color: #ffffff;
+}
+
+.spatial-hud-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.spatial-hud.is-collapsed .spatial-hud-body,
+.spatial-hud-3d.is-collapsed .spatial-hud-body {
+  display: none;
+}
+
+.spatial-hud-chapter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 6px 0 2px;
+  font-family:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #d8cbff;
+  white-space: nowrap;
+}
+
+.spatial-hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+  flex-shrink: 0;
+}
+
+.spatial-hud-dot.is-live {
+  background: #22d3ee;
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
+}
+
+.spatial-hud-btn,
+.spatial-hud-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.16);
+  border: 1px solid rgba(167, 139, 250, 0.28);
+  color: #f3efff;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.spatial-hud-btn:hover,
+.spatial-hud-link:hover {
+  background: rgba(139, 92, 246, 0.32);
+  border-color: rgba(196, 181, 253, 0.65);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   Interactive 3D Studio Showcase (#studio-3d)
+   ========================================================================== */
+.studio-3d-section {
+  padding-bottom: 56px;
+}
+
+.studio-3d-embedded {
+  margin: 12px 0 36px;
+}
+
+.studio-3d-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.studio-3d-grid.is-locked {
+  grid-template-columns: 1fr;
+}
+
+.studio-3d-viewport {
+  min-width: 0;
+  border-radius: 22px;
+}
+
+.studio-3d-viewport > div {
+  border-radius: 22px;
+}
+
+.studio-3d-stage-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 440px;
+  padding: 18px;
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      color-mix(in srgb, var(--studio-accent, #8b5cf6) 22%, transparent),
+      transparent 68%
+    ),
+    linear-gradient(155deg, rgba(16, 11, 34, 0.88) 0%, rgba(8, 5, 18, 0.94) 100%);
+  border: 1px solid rgba(167, 139, 250, 0.26);
+  box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.85);
+}
+
+.studio-3d-stage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  z-index: 2;
+}
+
+.studio-drag-badge,
+.studio-project-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(12, 8, 25, 0.78);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  font-family:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+  color: #e2dcf5;
+}
+
+.studio-project-chip {
+  min-width: 0;
+  max-width: 100%;
+  border-color: color-mix(in srgb, var(--studio-accent, #8b5cf6) 55%, transparent);
+  color: #ffffff;
+}
+
+.studio-project-chip svg {
+  flex-shrink: 0;
+}
+
+.studio-stage-host {
+  color: #a5f3fc;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 210px;
+}
+
+.studio-3d-canvas-slot {
+  position: relative;
+  flex: 1;
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.studio-3d-canvas-wrap {
+  width: 100%;
+  height: 340px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.studio-3d-canvas-wrap:active {
+  cursor: grabbing;
+}
+
+.studio-3d-fallback {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.studio-3d-fallback .project-preview-3d {
+  width: min(100%, 420px);
+}
+
+.studio-3d-fallback-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #c2b9d8;
+}
+
+.studio-3d-fallback-note p {
+  margin: 0;
+}
+
+.studio-enable-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.25);
+  border: 1px solid rgba(196, 181, 253, 0.55);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.studio-3d-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(167, 139, 250, 0.16);
+}
+
+.studio-zoom-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.studio-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(24, 17, 46, 0.72);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  color: #d6cef0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.studio-tool-btn:hover {
+  border-color: rgba(196, 181, 253, 0.52);
+  color: #ffffff;
+}
+
+.studio-tool-btn.is-active {
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.34) 0%,
+    rgba(6, 182, 212, 0.22) 100%
+  );
+  border-color: rgba(103, 232, 249, 0.65);
+  color: #ffffff;
+}
+
+.studio-3d-telemetry {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 26px;
+  border-radius: 22px;
+  background: linear-gradient(
+    155deg,
+    rgba(22, 15, 44, 0.78) 0%,
+    rgba(10, 7, 23, 0.88) 100%
+  );
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  backdrop-filter: blur(18px);
+}
+
+.studio-3d-telemetry > .relative.z-10 {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  height: 100%;
+}
+
+.studio-telemetry-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.studio-telemetry-num {
+  font-family:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: #a78bfa;
+}
+
+.studio-3d-telemetry h3 {
+  font-size: 26px;
+  margin: 0 0 10px;
+  color: #ffffff;
+  letter-spacing: -0.025em;
+}
+
+.studio-telemetry-desc {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #ccc4e2;
+}
+
+.studio-telemetry-stack {
+  margin: 0 0 16px;
+}
+
+.studio-telemetry-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.studio-case-btn {
+  flex: 1 1 200px;
+}
+
+.studio-whatsapp-btn {
+  flex: 1 1 220px;
+}
+
+/* Studio Dock — scoped toggle (Destaques 6 vs Todos 18) + responsive wrap */
+.studio-dock-shell {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.studio-dock-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.studio-dock-label {
+  font-family:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b9aed4;
+}
+
+.studio-dock-scope-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.studio-dock-scope-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(18, 13, 36, 0.76);
+  border: 1px solid rgba(167, 139, 250, 0.24);
+  color: #d2cbe6;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.studio-dock-scope-btn:hover {
+  color: #ffffff;
+  border-color: rgba(196, 181, 253, 0.54);
+  transform: translateY(-1px);
+}
+
+.studio-dock-scope-btn.is-active {
+  color: #ffffff;
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.36) 0%,
+    rgba(6, 182, 212, 0.22) 100%
+  );
+  border-color: rgba(103, 232, 249, 0.65);
+  box-shadow: 0 8px 20px -10px rgba(139, 92, 246, 0.7);
+}
+
+.studio-dock,
+.studio-3d-dock {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+}
+
+.studio-dock.is-expanded,
+.studio-3d-dock.is-expanded {
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+}
+
+.studio-dock-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(16, 11, 32, 0.74);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  color: #d8d0ee;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.studio-dock-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(196, 181, 253, 0.48);
+}
+
+.studio-dock-item.is-selected {
+  background: linear-gradient(
+    145deg,
+    rgba(28, 19, 54, 0.94) 0%,
+    rgba(13, 9, 28, 0.96) 100%
+  );
+  border-color: var(--dock-accent, #8b5cf6);
+  box-shadow: 0 12px 26px -14px
+    color-mix(in srgb, var(--dock-accent, #8b5cf6) 75%, transparent);
+}
+
+.studio-dock-num {
+  font-family:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--dock-accent, #a78bfa);
+  flex-shrink: 0;
+}
+
+.studio-dock-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.studio-dock-meta strong {
+  font-size: 13px;
+  line-height: 1.25;
+  color: #ffffff;
+  white-space: normal;
+  overflow: visible;
+}
+
+.studio-dock-meta span {
+  font-family:
+    var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #b1a7cf;
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   Responsive 3D & Studio Breakpoints
+   ========================================================================== */
+@media (max-width: 1050px) {
+  .studio-3d-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .world-3d-canvas,
+  .world3d-layer {
+    opacity: 0.72;
+  }
+
+  /* Compact 44x44 orb bottom-left; never collides with bottom-right .floating-cta */
+  .spatial-hud,
+  .spatial-hud-3d {
+    left: 16px;
+    bottom: 16px;
+    padding: 5px 8px 5px 5px;
+    gap: 6px;
+    max-width: calc(100vw - 32px);
+    background: rgba(11, 7, 24, 0.95);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .spatial-hud.is-collapsed,
+  .spatial-hud-3d.is-collapsed {
+    padding: 0;
+    border-radius: 999px;
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+  }
+
+  .spatial-hud-toggle {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-color: rgba(167, 139, 250, 0.48);
+  }
+
+  .spatial-hud-body {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .spatial-hud-link {
+    display: none;
+  }
+
+  .spatial-hud-chapter {
+    font-size: 10px;
+    padding: 0 4px 0 2px;
+  }
+
+  .spatial-hud-btn {
+    min-height: 36px;
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+
+  .studio-3d-canvas-wrap {
+    height: 270px;
+  }
+
+  .studio-3d-stage-box {
+    min-height: 360px;
+    padding: 14px;
+  }
+
+  .studio-3d-telemetry {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: linear-gradient(
+      155deg,
+      rgba(22, 15, 44, 0.94) 0%,
+      rgba(10, 7, 23, 0.96) 100%
+    );
+  }
+
+  .studio-dock,
+  .studio-3d-dock,
+  .studio-dock.is-expanded,
+  .studio-3d-dock.is-expanded {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .studio-dock,
+  .studio-3d-dock,
+  .studio-dock.is-expanded,
+  .studio-3d-dock.is-expanded {
+    grid-template-columns: 1fr;
+  }
+
+  .studio-stage-host {
+    max-width: 145px;
+  }
+
+  .spatial-hud-chapter {
+    display: none;
+  }
+}

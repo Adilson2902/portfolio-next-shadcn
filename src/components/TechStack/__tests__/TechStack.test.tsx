@@ -1,12 +1,13 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import TechStack from "../index";
 import { Skills } from "@/components/Skills";
 import { CORE_ORBIT_TECHS, TechIcon, getTechMeta } from "@/components/TechIcon";
-import { projects, techGroups } from "@/lib/portfolio";
+import { profile, projects, techGroups } from "@/lib/portfolio";
 
 describe("TechStack", () => {
-  it("renders every technology group with its items and SVG icons", () => {
+  it("renders every technology group with its items and SVG icons under #stack", () => {
     const { container } = render(<TechStack />);
+    expect(container.querySelector("section#stack")).not.toBeNull();
     expect(
       screen.getByRole("heading", { level: 2, name: /stack/i }),
     ).toBeInTheDocument();
@@ -62,7 +63,7 @@ describe("TechStack", () => {
     expect(fallbackSvg).toHaveClass("custom-icon");
   });
 
-  it("renders the Skills section with delivery pillars and icon-backed tags", () => {
+  it("renders the Skills section with 3 engineering pillars and a recruiter CV card linking to /curriculo", () => {
     const { container } = render(<Skills />);
     const section = container.querySelector("section#about");
     expect(section).not.toBeNull();
@@ -70,17 +71,17 @@ describe("TechStack", () => {
       screen.getByRole("heading", { level: 2, name: /engenharia web/i }),
     ).toBeInTheDocument();
 
-    const tagsList = screen.getByRole("list", {
-      name: /tecnologias utilizadas/i,
-    });
-    const listItems = within(tagsList).getAllByRole("listitem");
-    expect(listItems.length).toBeGreaterThanOrEqual(6);
-    listItems.forEach((item) => {
-      const svg = item.querySelector("svg");
-      expect(svg).not.toBeNull();
-      expect(svg).toHaveAttribute("aria-hidden", "true");
-    });
-
     expect(container.querySelectorAll(".about-pillar-card").length).toBe(3);
+    expect(
+      screen.getByRole("link", { name: /Abrir Currículo \/ CV/i }),
+    ).toHaveAttribute("href", "/curriculo");
+    expect(screen.getByRole("link", { name: /LinkedIn/i })).toHaveAttribute(
+      "href",
+      profile.linkedin,
+    );
+    expect(screen.getByRole("link", { name: /GitHub/i })).toHaveAttribute(
+      "href",
+      profile.github,
+    );
   });
 });

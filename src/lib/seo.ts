@@ -4,12 +4,18 @@ export const SITE_URL = profile.site;
 export const OG_IMAGE_PATH = "/opengraph-image";
 export const OG_IMAGE_URL = `${SITE_URL}${OG_IMAGE_PATH}`;
 
+export const SITE_TITLE_DEFAULT =
+  "Adilson Adriano | Desenvolvedor Front-end & Full-Stack (React, Next.js, TypeScript & 3D)";
+
+export const SITE_DESCRIPTION_DEFAULT =
+  "Portfólio e currículo de Adilson Adriano — Desenvolvedor Front-end e Full-Stack (React, Next.js, TypeScript, React Native, Node.js e Web 3D). Criador do Toolspace (+400 ferramentas em produção) e do design system Aura UI.";
+
 export const defaultOgImage = {
   url: OG_IMAGE_PATH,
   width: 1200,
   height: 630,
   type: "image/png",
-  alt: "Adilson Adriano — Sites, Sistemas Web, Ferramentas Online & Interfaces 3D",
+  alt: "Adilson Adriano — Desenvolvedor Front-end & Full-Stack | React, Next.js, TypeScript & Web 3D",
 };
 
 export interface BreadcrumbItem {
@@ -20,6 +26,28 @@ export interface BreadcrumbItem {
 export interface FaqEntry {
   question: string;
   answer: string;
+}
+
+const PT_BR_UTC_DATE_FORMATTER = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/**
+ * Formats an ISO date string (YYYY-MM-DD or full ISO timestamp) deterministically in pt-BR
+ * using UTC to prevent SSR/client hydration mismatches across timezones.
+ */
+export function formatDatePtBr(isoDate: string): string {
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(isoDate.trim())
+    ? `${isoDate.trim()}T00:00:00Z`
+    : isoDate;
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) {
+    return isoDate;
+  }
+  return PT_BR_UTC_DATE_FORMATTER.format(date);
 }
 
 /**

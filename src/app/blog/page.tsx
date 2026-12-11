@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, MessageCircle, Rss } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText, Mail, Rss } from "lucide-react";
 import { Spotlight } from "aura-ui-effects";
 import { BlogCatalog } from "@/components/BlogCatalog";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -15,9 +15,9 @@ import {
 } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Guias & Artigos | Sites 3D, SEO, Ferramentas Online e IA",
+  title: "Guias & Artigos Técnicos | Web 3D, Next.js, SEO/GEO e IA",
   description:
-    "Artigos práticos de Adilson Adriano sobre SEO e GEO para empresas, sites 3D em Three.js, custos de desenvolvimento, Next.js vs WordPress e engenharia rápida com IA.",
+    "Artigos técnicos de Adilson Adriano sobre arquitetura Next.js, performance WebGL/Three.js no mobile, SEO/GEO, ferramentas online e engenharia assistida por IA.",
   alternates: {
     canonical: "/blog/",
     types: { "application/rss+xml": `${profile.site}/feed.xml` },
@@ -26,25 +26,21 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     url: toCanonicalUrl("/blog"),
-    title: "Guias & Artigos | Adilson Adriano",
+    title: "Guias & Artigos Técnicos | Adilson Adriano",
     description:
-      "Estratégias reais de SEO, GEO, desenvolvimento com IA, web 3D e ferramentas online para atrair clientes e criar produtos digitais.",
+      "Notas de engenharia sobre Web 3D com Three.js, performance em Next.js, SEO/GEO, ferramentas online e desenvolvimento com IA.",
     images: [defaultOgImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Guias & Artigos | Adilson Adriano",
+    title: "Guias & Artigos Técnicos | Adilson Adriano",
     description:
-      "Guias práticos sobre SEO, sites 3D em Three.js, calculadoras online e entrega rápida com Cursor, Claude e GPT.",
+      "Guias práticos sobre arquitetura Next.js, WebGL 3D no celular, SEO/GEO e engenharia com IA.",
     images: [OG_IMAGE_URL],
   },
 };
 
 export default function BlogPage() {
-  const whatsappHref = `${profile.whatsapp}?text=${encodeURIComponent(
-    "Olá, Adilson! Li os guias do seu blog e quero conversar sobre um projeto para o meu negócio.",
-  )}`;
-
   const blogUrl = toCanonicalUrl("/blog");
   const structuredData = {
     "@context": "https://schema.org",
@@ -53,7 +49,7 @@ export default function BlogPage() {
         "@type": "CollectionPage",
         "@id": `${blogUrl}#page`,
         url: blogUrl,
-        name: "Guias & Artigos | Adilson Adriano",
+        name: "Guias & Artigos Técnicos | Adilson Adriano",
         inLanguage: "pt-BR",
         isPartOf: { "@id": `${SITE_URL}/#website` },
       },
@@ -106,16 +102,16 @@ export default function BlogPage() {
       <header className="blog-hero">
         <p className="eyebrow">
           <span className="status-dot" aria-hidden="true" />
-          Blog &amp; Arquitetura Digital
+          Notas de Engenharia &amp; Arquitetura
         </p>
         <h1>
-          Conteúdo para atrair clientes,
-          <span> escalar ferramentas e entregar rápido.</span>
+          Decisões técnicas em produção,
+          <span> Web 3D, SEO e produtos escaláveis.</span>
         </h1>
         <p className="blog-hero-lead">
-          Notas práticas baseadas na construção do Toolspace (+400 ferramentas no
-          ar), do Aura UI e de projetos comerciais com Next.js, Three.js, Cursor,
-          Claude e ChatGPT.
+          Guias práticos baseados na arquitetura do Toolspace (+400 ferramentas
+          no ar), do design system Aura UI e de aplicações modernas em Next.js,
+          TypeScript, Three.js e fluxo assistido por IA.
         </p>
       </header>
 
@@ -124,45 +120,41 @@ export default function BlogPage() {
       <section className="detail-section" aria-labelledby="blog-hubs-title">
         <h2 id="blog-hubs-title">Explore também no portfólio</h2>
         <div className="detail-chip-links">
-          <Link href="/servicos">
-            <span>Catálogo completo de Serviços</span>
-            <ArrowRight size={13} aria-hidden="true" />
-          </Link>
-          <Link href="/servicos/sites-3d-interativos-threejs">
-            <span>Sites &amp; Portfólios 3D (Three.js)</span>
+          <Link href="/curriculo">
+            <span>Currículo / CV (Web + PDF)</span>
             <ArrowRight size={13} aria-hidden="true" />
           </Link>
           <Link href="/projetos">
-            <span>Estudos de Caso &amp; Modelos</span>
+            <span>Estudos de Caso &amp; Arquitetura</span>
             <ArrowRight size={13} aria-hidden="true" />
           </Link>
           <Link href="/#studio-3d">
             <span>Estúdio 3D Interativo</span>
             <ArrowRight size={13} aria-hidden="true" />
           </Link>
+          <Link href="/servicos">
+            <span>Catálogo de Serviços &amp; Consultoria</span>
+            <ArrowRight size={13} aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
       <Spotlight className="article-cta-box" size={440} intensity={0.12}>
-        <p className="eyebrow">Aplicar no seu projeto</p>
-        <h2>Quer tirar um site, ferramenta ou sistema do papel?</h2>
+        <p className="eyebrow">Recrutamento &amp; Projetos</p>
+        <h2>Quer conhecer minha trajetória técnica ou conversar sobre uma oportunidade?</h2>
         <p>
-          Simule o escopo ideal em 30 segundos ou envie uma mensagem direta para
-          discutirmos a melhor solução para o seu momento.
+          Acesse o currículo estruturado para vagas Front-end / Full-Stack ou
+          entre em contato direto para entrevistas, consultoria ou projetos.
         </p>
         <div className="actions">
-          <a
-            className="button primary"
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle size={16} aria-hidden="true" />
-            <span>Conversar no WhatsApp</span>
-            <span className="sr-only"> (abre em nova aba)</span>
-          </a>
-          <Link className="button secondary" href="/#solutions">
-            <span>Abrir Simulador de Projeto</span>
+          <Link className="button primary" href="/curriculo">
+            <FileText size={16} aria-hidden="true" />
+            <span>Ver Currículo / CV</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+          <Link className="button secondary" href="/#contact">
+            <Mail size={16} aria-hidden="true" />
+            <span>Entrar em contato</span>
             <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
         </div>

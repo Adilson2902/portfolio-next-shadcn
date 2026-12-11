@@ -6,20 +6,14 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  Bot,
   Box,
-  Calculator,
   Check,
-  Globe,
-  Layers,
   MessageCircle,
-  PanelsTopLeft,
-  Smartphone,
   Sparkles,
-  type LucideIcon,
 } from "lucide-react";
 import { Spotlight } from "aura-ui-effects";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { ServiceIcon } from "@/components/ServiceIcon";
 import { TechIcon } from "@/components/TechIcon";
 import { articles } from "@/lib/articles";
 import { profile, projects } from "@/lib/portfolio";
@@ -31,21 +25,7 @@ import {
   defaultOgImage,
   toCanonicalUrl,
 } from "@/lib/seo";
-import {
-  getServiceBySlug,
-  services,
-  type ServiceIconId,
-} from "@/lib/services";
-
-const SERVICE_ICONS: Record<ServiceIconId, LucideIcon> = {
-  globe: Globe,
-  box: Box,
-  calculator: Calculator,
-  panels: PanelsTopLeft,
-  bot: Bot,
-  smartphone: Smartphone,
-  layers: Layers,
-};
+import { getServiceBySlug, services } from "@/lib/services";
 
 export function generateStaticParams() {
   return services.map((service) => ({ slug: service.slug }));
@@ -97,7 +77,6 @@ export default async function ServiceDetailPage({
     notFound();
   }
 
-  const Icon = SERVICE_ICONS[service.iconId];
   const relatedProjects = projects.filter((p) =>
     service.relatedProjectSlugs.includes(p.slug),
   );
@@ -157,7 +136,7 @@ export default async function ServiceDetailPage({
 
       <header className="service-detail-hero">
         <div className="service-detail-icon" aria-hidden="true">
-          <Icon size={26} />
+          <ServiceIcon iconId={service.iconId} size={26} />
         </div>
         <h1>{service.name}</h1>
         <p className="article-description">{service.longDescription}</p>
@@ -180,7 +159,7 @@ export default async function ServiceDetailPage({
             <ArrowUpRight size={15} aria-hidden="true" />
             <span className="sr-only"> (abre em nova aba)</span>
           </a>
-          <Link href="/#solutions" className="button secondary">
+          <Link href="/servicos/#solutions" className="button secondary">
             <span>Simular escopo em 30s</span>
             <ArrowUpRight size={15} aria-hidden="true" />
           </Link>

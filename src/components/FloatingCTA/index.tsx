@@ -1,25 +1,47 @@
-import { MessageCircle } from "lucide-react";
-import { profile } from "@/lib/portfolio";
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { ArrowUpRight, FileText } from "lucide-react";
+
+const SCROLL_REVEAL_THRESHOLD = 420;
 
 export function FloatingCTA() {
-  const message = encodeURIComponent(
-    "Olá, Adilson! Vim pelo seu portfólio e gostaria de conversar sobre um orçamento.",
-  );
+  const pathname = usePathname();
+  const [visible, setVisible] = useState(false);
+
+  const isResumeRoute = Boolean(pathname?.startsWith("/curriculo"));
+
+  useEffect(() => {
+    if (isResumeRoute || typeof window === "undefined") {
+      return;
+    }
+
+    const updateVisibility = () => {
+      setVisible(window.scrollY > SCROLL_REVEAL_THRESHOLD);
+    };
+
+    updateVisibility();
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateVisibility);
+    };
+  }, [isResumeRoute]);
+
+  if (isResumeRoute || !visible) {
+    return null;
+  }
 
   return (
-    <a
-      className="fixed floating-whatsapp-cta"
-      href={`${profile.whatsapp}?text=${message}`}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      className="fixed floating-cta no-print"
+      href="/curriculo"
+      aria-label="Abrir Currículo / CV"
     >
-      <span className="floating-cta-indicator" aria-hidden="true">
-        <span className="floating-cta-ping" />
-        <span className="floating-cta-dot" />
-      </span>
-      <MessageCircle size={18} aria-hidden="true" />
-      <span>Orçamento no WhatsApp</span>
-      <span className="sr-only"> (abre em nova aba)</span>
-    </a>
+      <FileText size={16} aria-hidden="true" />
+      <span>Currículo / CV</span>
+      <ArrowUpRight size={14} aria-hidden="true" />
+    </Link>
   );
 }

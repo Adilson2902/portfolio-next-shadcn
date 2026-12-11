@@ -7,9 +7,10 @@ import {
   ArrowUpRight,
   Calendar,
   Clock,
+  FileText,
   Lightbulb,
   ListOrdered,
-  MessageCircle,
+  Mail,
   Tag,
 } from "lucide-react";
 import { Spotlight } from "aura-ui-effects";
@@ -23,6 +24,7 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   defaultOgImage,
+  formatDatePtBr,
   toCanonicalUrl,
 } from "@/lib/seo";
 import { services } from "@/lib/services";
@@ -103,7 +105,6 @@ export default async function BlogPostPage({
     article.relatedProjectSlugs.includes(p.slug),
   );
 
-  const whatsappHref = `${profile.whatsapp}?text=${encodeURIComponent(article.whatsappPrompt)}`;
   const articleUrl = toCanonicalUrl(`/blog/${article.slug}`);
   const wordCount = getArticleWordCount(article);
 
@@ -159,8 +160,8 @@ export default async function BlogPostPage({
           <ArrowLeft size={15} aria-hidden="true" />
           <span>Todos os artigos</span>
         </Link>
-        <Link href="/servicos" className="blog-back-link">
-          <span>Ver serviços</span>
+        <Link href="/curriculo" className="blog-back-link">
+          <span>Ver currículo / CV</span>
         </Link>
       </div>
 
@@ -171,7 +172,7 @@ export default async function BlogPostPage({
             <div className="blog-card-dates">
               <span>
                 <Calendar size={13} aria-hidden="true" />
-                {new Date(article.publishedAt).toLocaleDateString("pt-BR")}
+                {formatDatePtBr(article.publishedAt)}
               </span>
               <span>
                 <Clock size={13} aria-hidden="true" />
@@ -274,17 +275,19 @@ export default async function BlogPostPage({
           className="article-related"
           aria-labelledby="article-solutions-heading"
         >
-          <h2 id="article-solutions-heading">Serviços &amp; projetos relacionados</h2>
+          <h2 id="article-solutions-heading">
+            Projetos &amp; serviços relacionados
+          </h2>
           <div className="detail-chip-links">
-            {relatedServices.map((service) => (
-              <Link key={service.slug} href={`/servicos/${service.slug}`}>
-                <span>Serviço: {service.shortTitle}</span>
-                <ArrowRight size={13} aria-hidden="true" />
-              </Link>
-            ))}
             {relatedProjects.map((project) => (
               <Link key={project.slug} href={`/projetos/${project.slug}`}>
                 <span>Estudo de caso: {project.name}</span>
+                <ArrowRight size={13} aria-hidden="true" />
+              </Link>
+            ))}
+            {relatedServices.map((service) => (
+              <Link key={service.slug} href={`/servicos/${service.slug}`}>
+                <span>Serviço: {service.shortTitle}</span>
                 <ArrowRight size={13} aria-hidden="true" />
               </Link>
             ))}
@@ -294,25 +297,25 @@ export default async function BlogPostPage({
 
       <Spotlight className="article-cta-box" size={440} intensity={0.12}>
         <p className="eyebrow">Próximo passo</p>
-        <h2>Quer aplicar essa estratégia no seu site ou ferramenta?</h2>
+        <h2>Quer explorar projetos reais ou conversar sobre uma vaga ou projeto?</h2>
         <p>
-          Converse comigo no WhatsApp ou use o simulador interativo para montar
-          o escopo ideal do seu projeto.
+          Consulte meu currículo completo, navegue pelos estudos de caso em
+          produção ou envie uma mensagem direta.
         </p>
         <div className="actions">
-          <a
-            className="button primary"
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle size={16} aria-hidden="true" />
-            <span>Orçar pelo WhatsApp</span>
-            <span className="sr-only"> (abre em nova aba)</span>
-          </a>
-          <Link className="button secondary" href="/#solutions">
-            <span>Simular escopo em 30s</span>
+          <Link className="button primary" href="/curriculo">
+            <FileText size={16} aria-hidden="true" />
+            <span>Abrir Currículo / CV</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+          <Link className="button secondary" href="/#contact">
+            <Mail size={16} aria-hidden="true" />
+            <span>Entrar em contato</span>
             <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
+          <Link className="button secondary" href="/projetos">
+            <span>Ver estudos de caso</span>
+            <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
       </Spotlight>

@@ -1,5 +1,3 @@
-"use client";
-
 import { Marquee } from "aura-ui-effects";
 import { TechIcon } from "@/components/TechIcon";
 
@@ -10,36 +8,54 @@ interface ProofPill {
 }
 
 const PROOF_PILLS: ProofPill[] = [
-  { iconName: "Cursor", label: "Cursor AI Workflow", accent: "#38bdf8" },
-  { iconName: "Claude", label: "Claude & ChatGPT", accent: "#d97757" },
-  { iconName: "Google Gemini", label: "Google Gemini", accent: "#8e75ff" },
-  { iconName: "Next.js", label: "Next.js 16 & React 19", accent: "#f8fafc" },
-  { iconName: "Aura UI", label: "Aura UI 3D", accent: "#a855f7" },
+  {
+    iconName: "Next.js",
+    label: "22 subdomínios em produção (*.toolspace.com.br)",
+    accent: "#f8fafc",
+  },
   {
     iconName: "Supabase",
-    label: "Toolspace · +400 ferramentas no ar",
+    label: "+400 ferramentas online (Toolspace)",
     accent: "#3ecf8e",
   },
   {
-    iconName: "Vercel",
-    label: "SEO Técnico & Google Ready",
-    accent: "#22d3ee",
+    iconName: "Aura UI",
+    label: "Aura UI · 154 comp. web, 69 RN, 33 temas & MCP",
+    accent: "#a855f7",
+  },
+  {
+    iconName: "Rust",
+    label: "toolspaceDev · IDE em Rust + Kanban + Agentes IA",
+    accent: "#fb923c",
   },
   {
     iconName: "Three.js",
-    label: "Mobile-first & WebGL",
-    accent: "#f472b6",
+    label: "Valen Rush, FIPE 3D & Fitness 3D (WebGL)",
+    accent: "#22d3ee",
   },
   {
-    iconName: "Jest",
-    label: "Testes Automatizados",
-    accent: "#e1495b",
+    iconName: "React Native",
+    label: "React 19 · Next.js · TypeScript · React Native",
+    accent: "#38bdf8",
+  },
+  {
+    iconName: "Socket.io",
+    label: "Sintonia · Vídeo & Chat em Tempo Real (Socket.io)",
+    accent: "#ec4899",
+  },
+  {
+    iconName: "Cloudflare Pages",
+    label: "Cloudflare Pages Edge · Testes Automatizados",
+    accent: "#f38020",
   },
 ];
 
 export function ProofRibbon() {
   return (
-    <div className="proof-ribbon" aria-label="Destaques de engenharia e entrega">
+    <div
+      className="proof-ribbon"
+      aria-label="Destaques verificáveis de engenharia"
+    >
       <div className="proof-ribbon-inner">
         <Marquee
           duration={34}

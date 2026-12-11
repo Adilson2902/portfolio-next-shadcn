@@ -1,64 +1,93 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpRight, Check, Mail, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowUpRight,
+  Check,
+  Code2,
+  Copy,
+  FileText,
+  Mail,
+  MessageCircle,
+} from "lucide-react";
 import { Spotlight } from "aura-ui-effects";
 import { Button } from "aura-ui-components";
-import { profile } from "@/lib/portfolio";
+import {
+  contactIntents,
+  profile,
+  type ContactIntentId,
+} from "@/lib/portfolio";
 
-type ContactIntentId = "site" | "tool-saas" | "system-app" | "partnership";
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback below
+    }
+  }
 
-interface ContactIntent {
-  id: ContactIntentId;
-  label: string;
-  emailSubject: string;
-  whatsappText: string;
+  if (typeof document === "undefined") {
+    return false;
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  } finally {
+    document.body.removeChild(textarea);
+  }
+  return ok;
 }
 
-const CONTACT_INTENTS: ContactIntent[] = [
-  {
-    id: "site",
-    label: "Quero um site p/ minha empresa",
-    emailSubject: "Orçamento: Site ou Landing Page para minha empresa",
-    whatsappText:
-      "Olá, Adilson! Quero um site ou landing page profissional para a minha empresa. Gostaria de conversar sobre escopo e orçamento.",
-  },
-  {
-    id: "tool-saas",
-    label: "Quero criar uma ferramenta / SaaS",
-    emailSubject: "Orçamento: Ferramenta online, calculadora ou Micro-SaaS",
-    whatsappText:
-      "Olá, Adilson! Quero criar uma ferramenta online, calculadora interativa ou Micro-SaaS. Podemos conversar sobre a ideia?",
-  },
-  {
-    id: "system-app",
-    label: "Sistema ou Aplicativo",
-    emailSubject: "Orçamento: Sistema web ou Aplicativo mobile",
-    whatsappText:
-      "Olá, Adilson! Preciso desenvolver um sistema web ou aplicativo mobile para meu negócio. Gostaria de alinhar os próximos passos.",
-  },
-  {
-    id: "partnership",
-    label: "Parceria comercial",
-    emailSubject: "Contato sobre parceria comercial",
-    whatsappText:
-      "Olá, Adilson! Gostaria de conversar sobre uma parceria comercial ou projeto conjunto.",
-  },
-];
-
-const CONTACT_INTENTS_BY_ID: Record<ContactIntentId, ContactIntent> =
-  Object.fromEntries(
-    CONTACT_INTENTS.map((intent) => [intent.id, intent]),
-  ) as Record<ContactIntentId, ContactIntent>;
-
 export default function Contact() {
-  const [selectedIntentId, setSelectedIntentId] =
-    useState<ContactIntentId>("site");
+  const [selectedIntentId, setSelectedIntentId] = useState<ContactIntentId>(
+    contactIntents[0].id,
+  );
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const activeIntent = CONTACT_INTENTS_BY_ID[selectedIntentId];
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const activeIntent =
+    contactIntents.find((intent) => intent.id === selectedIntentId) ??
+    contactIntents[0];
 
   const whatsappHref = `${profile.whatsapp}?text=${encodeURIComponent(activeIntent.whatsappText)}`;
   const emailHref = `mailto:${profile.email}?subject=${encodeURIComponent(activeIntent.emailSubject)}`;
+  const professionalEmailHref = `mailto:${profile.professionalEmail}?subject=${encodeURIComponent(activeIntent.emailSubject)}`;
+
+  async function handleCopyEmail() {
+    const ok = await copyTextToClipboard(profile.email);
+    setCopiedEmail(ok);
+    if (ok) {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+      timerRef.current = setTimeout(() => {
+        setCopiedEmail(false);
+        timerRef.current = null;
+      }, 2400);
+    }
+  }
 
   return (
     <section
@@ -67,16 +96,15 @@ export default function Contact() {
       aria-labelledby="contact-title"
     >
       <Spotlight className="contact-panel" size={480} intensity={0.1}>
-        <p className="eyebrow">Contato direto</p>
+        <p className="eyebrow">Contato &amp; Recrutamento</p>
         <h2 id="contact-title">
-          O próximo passo
-          <br />é uma conversa objetiva.
+          Vamos conversar sobre
+          <br />
+          vagas, times ou produtos.
         </h2>
         <p>
-          Selecione o que você precisa hoje para já iniciar o WhatsApp com o
-          assunto preenchido.
-          <br className="desktop-break" /> Respondo com clareza sobre escopo,
-          prazos e formato de entrega.
+          {profile.availability}. Selecione o assunto abaixo para já abrir o
+          e-mail ou WhatsApp com o contexto preenchido.
         </p>
 
         <div
@@ -84,7 +112,7 @@ export default function Contact() {
           role="group"
           aria-label="Assunto rápido para contato"
         >
-          {CONTACT_INTENTS.map((intent) => {
+          {contactIntents.map((intent) => {
             const isSelected = intent.id === activeIntent.id;
             return (
               <button
@@ -103,23 +131,52 @@ export default function Contact() {
         </div>
 
         <div className="actions">
+          <Button asChild size="lg" variant="gradient">
+            <Link href="/curriculo">
+              <FileText aria-hidden="true" /> Ver Currículo / CV
+            </Link>
+          </Button>
           <Button asChild size="lg">
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-              <MessageCircle aria-hidden="true" /> Conversar no WhatsApp
-              <span className="sr-only"> (abre em nova aba)</span>
+            <a href={emailHref}>
+              <Mail aria-hidden="true" /> Enviar e-mail
             </a>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <a href={emailHref}>
-              <Mail aria-hidden="true" /> Enviar um e-mail
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+              <MessageCircle aria-hidden="true" /> WhatsApp
+              <span className="sr-only"> (abre em nova aba)</span>
             </a>
           </Button>
         </div>
 
-        <a className="contact-email" href={`mailto:${profile.email}`}>
-          {profile.email}
-          <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
+        <div className="hero-links">
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            aria-live="polite"
+          >
+            {copiedEmail ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <Copy size={14} aria-hidden="true" />
+            )}
+            <span>
+              {copiedEmail ? "E-mail copiado!" : `Copiar e-mail (${profile.email})`}
+            </span>
+          </button>
+          <a href={professionalEmailHref}>
+            <Mail size={14} aria-hidden="true" /> {profile.professionalEmail}
+          </a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn <ArrowUpRight size={14} aria-hidden="true" />
+            <span className="sr-only"> (abre em nova aba)</span>
+          </a>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer">
+            <Code2 size={14} aria-hidden="true" /> GitHub{" "}
+            <ArrowUpRight size={14} aria-hidden="true" />
+            <span className="sr-only"> (abre em nova aba)</span>
+          </a>
+        </div>
       </Spotlight>
     </section>
   );

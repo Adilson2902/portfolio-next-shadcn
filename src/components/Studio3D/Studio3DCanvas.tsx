@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import type { ProjectPreviewType } from "@/lib/portfolio";
+import { WebGLErrorBoundary } from "@/components/World3D/WebGLErrorBoundary";
 import {
   ProjectSculpture3D,
   type SculptureRotationState,
@@ -18,6 +26,7 @@ export interface Studio3DCanvasProps {
   zoom: number;
   resetSignal: number;
   compact: boolean;
+  fallback?: ReactNode;
 }
 
 export function Studio3DCanvas({
@@ -29,9 +38,11 @@ export function Studio3DCanvas({
   zoom,
   resetSignal,
   compact,
+  fallback = null,
 }: Studio3DCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);
+  const [contextLost, setContextLost] = useState(false);
   const targetRotRef = useRef<SculptureRotationState>({ x: 0.12, y: -0.4 });
   const isDraggingRef = useRef(false);
   const lastPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -56,6 +67,14 @@ export function Studio3DCanvas({
 
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  const handleContextLost = useCallback(() => {
+    setContextLost(true);
+  }, []);
+
+  const handleContextRestored = useCallback(() => {
+    setContextLost(false);
   }, []);
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -85,41 +104,49 @@ export function Studio3DCanvas({
     }
   }
 
+  if (contextLost) {
+    return <>{fallback}</>;
+  }
+
   return (
-    <div
-      ref={containerRef}
-      className="studio-3d-canvas-wrap"
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerEnd}
-      onPointerCancel={handlePointerEnd}
-      onPointerLeave={handlePointerEnd}
-      role="img"
-      aria-label="Cena 3D interativa do projeto selecionado — arraste para girar 360 graus"
-    >
-      <Canvas
-        camera={{ position: [0, 0.35, 5.2], fov: 42 }}
-        dpr={compact ? [1, 1.25] : [1, 1.75]}
-        frameloop={inView ? "always" : "never"}
-        gl={{
-          antialias: !compact,
-          alpha: true,
-          powerPreference: compact ? "low-power" : "high-performance",
-        }}
-        style={{ width: "100%", height: "100%" }}
+    <WebGLErrorBoundary fallback={fallback} resetKey={previewType}>
+      <div
+        ref={containerRef}
+        className="studio-3d-canvas-wrap"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onPointerLeave={handlePointerEnd}
+        role="img"
+        aria-label="Cena 3D interativa do projeto selecionado — arraste para girar 360 graus"
       >
-        <ProjectSculpture3D
-          previewType={previewType}
-          accent={accent}
-          xray={xray}
-          exploded={exploded}
-          autoOrbit={autoOrbit}
-          zoom={zoom}
-          targetRotRef={targetRotRef}
-          isDraggingRef={isDraggingRef}
-        />
-      </Canvas>
-    </div>
+        <Canvas
+          camera={{ position: [0, 0.35, 5.2], fov: 42 }}
+          dpr={compact ? [1, 1.25] : [1, 1.75]}
+          frameloop={inView ? "always" : "never"}
+          gl={{
+            antialias: !compact,
+            alpha: true,
+            powerPreference: compact ? "low-power" : "high-performance",
+          }}
+          style={{ width: "100%", height: "100%" }}
+        >
+          <ProjectSculpture3D
+            previewType={previewType}
+            accent={accent}
+            xray={xray}
+            exploded={exploded}
+            autoOrbit={autoOrbit}
+            zoom={zoom}
+            targetRotRef={targetRotRef}
+            isDraggingRef={isDraggingRef}
+            onContextLost={handleContextLost}
+            onContextRestored={handleContextRestored}
+          />
+        </Canvas>
+      </div>
+    </WebGLErrorBoundary>
   );
 }
 

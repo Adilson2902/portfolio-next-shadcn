@@ -1,21 +1,30 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowRight, ArrowUpRight, BookOpen, Clock } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Calendar,
+  Clock,
+} from "lucide-react";
 import { Card3D } from "aura-ui-effects";
 import { TechIcon } from "@/components/TechIcon";
 import { articles } from "@/lib/articles";
+import { formatDatePtBr } from "@/lib/seo";
 
 const FEATURED_SLUGS = [
+  "interfaces-3d-nextjs-rapidas-no-celular",
   "portfolio-e-sites-3d-threejs-nextjs-boas-praticas",
-  "site-profissional-que-gera-clientes-whatsapp",
-  "calculadoras-e-ferramentas-online-para-atrair-clientes",
   "seo-e-geo-aparecer-google-chatgpt-perplexity",
+  "desenvolvimento-acelerado-ia-cursor-claude-gpt",
 ];
 
 export default function InsightsPreview() {
   const featuredArticles = FEATURED_SLUGS.map((slug) =>
     articles.find((article) => article.slug === slug),
-  ).filter((article): article is NonNullable<typeof article> => Boolean(article));
+  ).filter((article): article is NonNullable<typeof article> =>
+    Boolean(article),
+  );
 
   return (
     <section
@@ -25,21 +34,20 @@ export default function InsightsPreview() {
     >
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Conteúdo &amp; SEO estratégico</p>
+          <p className="eyebrow">Artigos &amp; Notas de Engenharia</p>
           <h2 id="insights-title">
-            Guias práticos sobre sites,
+            Arquitetura Web 3D,
             <br />
-            3D, ferramentas e SEO.
+            performance, SEO e IA.
           </h2>
         </div>
         <div className="insights-heading-aside">
           <p>
-            Artigos escritos para ajudar empresas e criadores a escolherem a
-            melhor arquitetura para ranquear no Google, converter no WhatsApp e
-            lançar produtos digitais mais rápido.
+            Guias técnicos documentando decisões reais aplicadas em produção:
+            WebGL no celular, Next.js estático, SEO/GEO e qualidade com IA.
           </p>
           <Link href="/blog" className="insights-all-link">
-            <span>Explorar todos os {articles.length} guias</span>
+            <span>Explorar todos os {articles.length} artigos</span>
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
@@ -59,10 +67,16 @@ export default function InsightsPreview() {
             >
               <div className="insight-card-meta">
                 <span className="insight-category">{article.category}</span>
-                <span className="insight-readtime">
-                  <Clock size={12} aria-hidden="true" />
-                  {article.readTime}
-                </span>
+                <div className="blog-card-dates">
+                  <span>
+                    <Calendar size={12} aria-hidden="true" />
+                    {formatDatePtBr(article.publishedAt)}
+                  </span>
+                  <span className="insight-readtime">
+                    <Clock size={12} aria-hidden="true" />
+                    {article.readTime}
+                  </span>
+                </div>
               </div>
 
               <h3>
@@ -71,7 +85,10 @@ export default function InsightsPreview() {
 
               <p className="insight-description">{article.description}</p>
 
-              <ul className="tags insight-tags" aria-label={`Temas de ${article.title}`}>
+              <ul
+                className="tags insight-tags"
+                aria-label={`Temas de ${article.title}`}
+              >
                 {article.stack.map((tech) => (
                   <li key={tech}>
                     <TechIcon name={tech} size={13} />
@@ -82,7 +99,7 @@ export default function InsightsPreview() {
 
               <Link href={`/blog/${article.slug}`} className="insight-read-link">
                 <BookOpen size={14} aria-hidden="true" />
-                <span>Ler guia completo</span>
+                <span>Ler artigo técnico</span>
                 <ArrowUpRight size={14} aria-hidden="true" />
               </Link>
             </article>

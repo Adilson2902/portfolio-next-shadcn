@@ -9,22 +9,23 @@ const OUTER_ORBIT_TECHS = CORE_ORBIT_TECHS.slice(5);
 export default function TechStack() {
   return (
     <section
-      id="tech"
+      id="stack"
       className="section-shell section-space"
       aria-labelledby="tech-title"
     >
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Tecnologias</p>
+          <p className="eyebrow">Stack Técnica</p>
           <h2 id="tech-title">
             A stack que eu
             <br />
-            uso todo dia.
+            uso em produção.
           </h2>
         </div>
         <p>
-          Do front-end ao tempo real, do 3D e IA aplicada à infraestrutura — as
-          tecnologias por trás dos projetos e ferramentas no ar.
+          Do front-end React/Next.js ao back-end Node/NestJS/Supabase, do mobile
+          com Expo ao 3D WebGL e testes automatizados — tecnologias comprovadas
+          nos projetos no ar.
         </p>
       </div>
 

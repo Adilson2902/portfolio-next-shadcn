@@ -7,7 +7,7 @@ import { services } from "@/lib/services";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const latestUpdate = new Date("2026-11-29");
+  const latestUpdate = new Date("2026-12-11");
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -17,13 +17,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: toCanonicalUrl("/servicos"),
+      url: toCanonicalUrl("/curriculo"),
       lastModified: latestUpdate,
       changeFrequency: "weekly",
       priority: 0.95,
     },
     {
       url: toCanonicalUrl("/projetos"),
+      lastModified: latestUpdate,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
+    {
+      url: toCanonicalUrl("/servicos"),
       lastModified: latestUpdate,
       changeFrequency: "weekly",
       priority: 0.9,
@@ -40,14 +46,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     url: toCanonicalUrl(`/servicos/${service.slug}`),
     lastModified: latestUpdate,
     changeFrequency: "monthly",
-    priority: 0.9,
+    priority: 0.85,
   }));
 
   const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
     url: toCanonicalUrl(`/projetos/${project.slug}`),
     lastModified: latestUpdate,
     changeFrequency: "monthly",
-    priority: 0.85,
+    priority: 0.9,
   }));
 
   const articleRoutes: MetadataRoute.Sitemap = articles.map((article) => ({
@@ -59,8 +65,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticRoutes,
-    ...serviceRoutes,
     ...projectRoutes,
+    ...serviceRoutes,
     ...articleRoutes,
   ];
 }

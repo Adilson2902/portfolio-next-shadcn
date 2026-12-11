@@ -1,8 +1,11 @@
 import { articles } from "@/lib/articles";
-import { faqs, liveSites, profile, projects } from "@/lib/portfolio";
+import { faqs, liveSites, profile, projects, resume } from "@/lib/portfolio";
 import {
   OG_IMAGE_URL,
+  SITE_DESCRIPTION_DEFAULT,
+  SITE_TITLE_DEFAULT,
   SITE_URL,
+  buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   toCanonicalUrl,
 } from "@/lib/seo";
@@ -16,10 +19,9 @@ export function GlobalJsonLd() {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         url: `${SITE_URL}/`,
-        name: "Adilson Adriano — Sites, Sistemas Web, Ferramentas Online & 3D",
+        name: SITE_TITLE_DEFAULT,
         inLanguage: "pt-BR",
-        description:
-          "Portfólio e estúdio de desenvolvimento de Adilson Adriano: sites comerciais para empresas, calculadoras e micro-SaaS, aplicativos mobile e interfaces 3D com entrega ágil assistida por IA.",
+        description: SITE_DESCRIPTION_DEFAULT,
         publisher: { "@id": `${SITE_URL}/#person` },
       },
       {
@@ -27,40 +29,57 @@ export function GlobalJsonLd() {
         "@id": `${SITE_URL}/#person`,
         name: profile.name,
         url: `${SITE_URL}/`,
+        mainEntityOfPage: toCanonicalUrl("/curriculo"),
         image: `${SITE_URL}/myphoto.jpeg`,
         email: profile.email,
-        jobTitle:
-          "Desenvolvedor Front-end, Web 3D & Criador de Produtos Digitais",
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            email: profile.professionalEmail,
+            contactType: "business",
+          },
+        ],
+        jobTitle: profile.role,
+        description: profile.headline,
         address: {
           "@type": "PostalAddress",
+          addressLocality: "Maceió",
+          addressRegion: "AL",
           addressCountry: "BR",
         },
         sameAs: [
           profile.linkedin,
           profile.github,
+          "https://github.com/Adilson2902/aura-ui-mcp",
           ...liveSites
             .map((site) => site.url)
             .filter((url) => url !== SITE_URL),
         ],
         knowsAbout: [
-          "Next.js",
           "React",
+          "Next.js",
+          "TypeScript",
+          "JavaScript",
+          "Rust",
           "React Native",
           "Expo",
-          "TypeScript",
+          "Node.js",
+          "NestJS",
+          "Express",
+          "Socket.io",
+          "Supabase",
+          "PostgreSQL",
           "Three.js",
           "WebGL",
+          "Canvas 2D",
           "Tailwind CSS",
+          "Design Systems",
           "Aura UI Design System",
-          "Cursor",
-          "Claude",
-          "ChatGPT",
-          "Google Gemini",
-          "SEO Técnico",
-          "Micro-SaaS",
-          "Calculadoras Interativas",
-          "Supabase",
+          "MCP (Model Context Protocol)",
+          "Jest",
+          "Testing Library",
           "Cloudflare Pages",
+          "SEO Técnico",
         ],
       },
     ],
@@ -82,15 +101,61 @@ export function HomeJsonLd() {
         "@type": "ProfilePage",
         "@id": `${SITE_URL}/#profilepage`,
         url: `${SITE_URL}/`,
-        name: "Adilson Adriano | Sites, Sistemas Web, Ferramentas SaaS & 3D",
+        name: SITE_TITLE_DEFAULT,
+        description: SITE_DESCRIPTION_DEFAULT,
         inLanguage: "pt-BR",
         mainEntity: { "@id": `${SITE_URL}/#person` },
+        relatedLink: [
+          toCanonicalUrl("/curriculo"),
+          toCanonicalUrl("/projetos"),
+          toCanonicalUrl("/blog"),
+          toCanonicalUrl("/servicos"),
+        ],
       },
       {
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/#products`,
+        name: "Projetos e estudos de caso em destaque",
+        itemListElement: projects.map((project, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: project.name,
+          url: toCanonicalUrl(`/projetos/${project.slug}`),
+          description: project.description,
+        })),
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/#guides`,
+        name: "Guias técnicos sobre Web 3D, SEO, Arquitetura e IA",
+        itemListElement: articles.map((article, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: article.title,
+          url: toCanonicalUrl(`/blog/${article.slug}`),
+        })),
+      },
+    ],
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+    />
+  );
+}
+
+export function ServicesFaqJsonLd() {
+  const servicesUrl = toCanonicalUrl("/servicos");
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
         "@type": "ProfessionalService",
-        "@id": `${SITE_URL}/#service`,
-        name: "Adilson Adriano — Criação de Sites, Sistemas Web, Ferramentas Online & 3D",
-        url: `${SITE_URL}/`,
+        "@id": `${servicesUrl}#service`,
+        name: `${profile.name} — Desenvolvimento Web, Mobile, SaaS & 3D`,
+        url: servicesUrl,
         image: OG_IMAGE_URL,
         email: profile.email,
         telephone: profile.phone,
@@ -116,30 +181,7 @@ export function HomeJsonLd() {
           })),
         },
       },
-      {
-        "@type": "ItemList",
-        "@id": `${SITE_URL}/#products`,
-        name: "Projetos e estudos de caso em destaque",
-        itemListElement: projects.map((project, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          name: project.name,
-          url: toCanonicalUrl(`/projetos/${project.slug}`),
-          description: project.description,
-        })),
-      },
-      {
-        "@type": "ItemList",
-        "@id": `${SITE_URL}/#guides`,
-        name: "Guias sobre SEO, Ferramentas Online, IA e 3D",
-        itemListElement: articles.map((article, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          name: article.title,
-          url: toCanonicalUrl(`/blog/${article.slug}`),
-        })),
-      },
-      buildFaqJsonLd(faqs, `${SITE_URL}/#faq`),
+      buildFaqJsonLd(faqs, `${servicesUrl}#faq`),
     ],
   };
 
@@ -151,4 +193,32 @@ export function HomeJsonLd() {
   );
 }
 
-export const JsonLd = HomeJsonLd;
+export function ResumeJsonLd() {
+  const resumeUrl = toCanonicalUrl("/curriculo");
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        "@id": `${resumeUrl}#page`,
+        url: resumeUrl,
+        name: `Currículo / CV — ${profile.name}`,
+        description: resume.summaryPt,
+        inLanguage: "pt-BR",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": `${SITE_URL}/#person` },
+      },
+      buildBreadcrumbJsonLd([
+        { name: "Início", path: "/" },
+        { name: "Currículo", path: "/curriculo" },
+      ]),
+    ],
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+    />
+  );
+}

@@ -1,4 +1,5 @@
 import { activity } from "@/lib/portfolio";
+
 export default function Activity() {
   return (
     <section
@@ -8,16 +9,16 @@ export default function Activity() {
     >
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Movimentações</p>
+          <p className="eyebrow">Trajetória verificável</p>
           <h2 id="activity-title">
             Em movimento,
             <br />
-            sem parar.
+            entregando em produção.
           </h2>
         </div>
         <p>
-          Os projetos não ficam parados: lançamentos, domínios novos e
-          rodadas de melhoria recentes.
+          Marcos reais e verificáveis entre 2025 e 2026: produtos publicados,
+          subdomínios em operação, design system no npm e evolução contínua.
         </p>
       </div>
       <ol className="activity-list">

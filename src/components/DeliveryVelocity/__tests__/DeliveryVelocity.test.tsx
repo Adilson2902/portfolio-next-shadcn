@@ -3,13 +3,13 @@ import DeliveryVelocity from "../index";
 import { profile } from "@/lib/portfolio";
 
 describe("DeliveryVelocity", () => {
-  it("renders the AI-accelerated engineering headline and AI tool badges", () => {
+  it("renders the engineering & quality headline, AI tooling badges, and GitHub/CV actions", () => {
     render(<DeliveryVelocity />);
 
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: /Velocidade de IA/i,
+        name: /Velocidade com IA/i,
       }),
     ).toBeInTheDocument();
 
@@ -17,33 +17,37 @@ describe("DeliveryVelocity", () => {
     expect(screen.getAllByText("Claude").length).toBeGreaterThan(0);
     expect(screen.getAllByText("ChatGPT / OpenAI").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Google Gemini").length).toBeGreaterThan(0);
+
+    expect(
+      screen.getByRole("link", { name: /Inspecionar código no GitHub/i }),
+    ).toHaveAttribute("href", profile.githubRepo);
+    expect(
+      screen.getByRole("link", { name: /Ver Currículo/i }),
+    ).toHaveAttribute("href", "/curriculo");
   });
 
-  it("switches stages interactively and updates the WhatsApp CTA link", () => {
+  it("switches engineering stages interactively and uses Cloudflare Pages (not stale vercel --prod)", () => {
     render(<DeliveryVelocity />);
 
     const scopeButton = screen.getByRole("button", {
-      name: /01.*Escopo & Protótipo Rápido/i,
+      name: /01.*Arquitetura & Contratos Tipados/i,
     });
     const deployButton = screen.getByRole("button", {
-      name: /04.*Deploy Contínuo & Escala/i,
+      name: /04.*Exportação Estática & Edge CDN/i,
     });
 
     fireEvent.click(scopeButton);
     expect(scopeButton).toHaveAttribute("aria-pressed", "true");
     expect(
-      screen.getByText(/Protótipo navegável validado antes do build final/i),
+      screen.getByText(/Contratos de dados unificados em src\/lib\/portfolio\.ts/i),
     ).toBeInTheDocument();
 
     fireEvent.click(deployButton);
     expect(deployButton).toHaveAttribute("aria-pressed", "true");
     expect(scopeButton).toHaveAttribute("aria-pressed", "false");
-
-    const ctaLink = screen.getByRole("link", {
-      name: /Acelerar meu projeto no WhatsApp/i,
-    });
-    const href = ctaLink.getAttribute("href") ?? "";
-    expect(href).toContain(profile.whatsapp);
-    expect(decodeURIComponent(href)).toContain("Deploy Contínuo & Escala");
+    expect(
+      screen.getByText(/Cloudflare Pages deploy: adilson\.toolspace\.com\.br/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/vercel --prod/i)).toBeNull();
   });
 });

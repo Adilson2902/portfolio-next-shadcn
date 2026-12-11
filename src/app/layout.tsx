@@ -14,7 +14,11 @@ import { World3DProvider } from "@/components/World3D/World3DContext";
 import { World3DCanvas } from "@/components/World3D/World3DCanvas";
 import { SpatialHUD3D } from "@/components/World3D/SpatialHUD3D";
 import { profile } from "@/lib/portfolio";
-import { defaultOgImage } from "@/lib/seo";
+import {
+  SITE_DESCRIPTION_DEFAULT,
+  SITE_TITLE_DEFAULT,
+  defaultOgImage,
+} from "@/lib/seo";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -34,30 +38,26 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const description =
-  "Adilson Adriano — desenvolvimento de sites profissionais de alta conversão, ferramentas online, micro-SaaS, sistemas web, aplicativos mobile e interfaces 3D com entrega acelerada por Cursor, Claude, GPT e Gemini.";
+const gaId = process.env.NEXT_PUBLIC_GA_ID ?? "G-2SGKSNY82F";
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.site),
   title: {
-    default: "Adilson Adriano | Sites, Sistemas Web, Ferramentas SaaS & 3D",
+    default: SITE_TITLE_DEFAULT,
     template: "%s | Adilson Adriano",
   },
-  description,
+  description: SITE_DESCRIPTION_DEFAULT,
   keywords: [
-    "criação de sites para empresas",
-    "landing page alta conversão",
-    "desenvolvedor Next.js React Brasil",
-    "criar calculadora online",
-    "desenvolvimento micro-saas",
-    "sistemas web sob medida",
-    "interfaces 3D Three.js",
-    "criação de site 3d",
-    "desenvolvedor React Native Expo",
-    "desenvolvimento rápido com IA Cursor Claude",
     "Adilson Adriano",
+    "Desenvolvedor Front-end React Next.js",
+    "Desenvolvedor Full-Stack TypeScript",
+    "Engenheiro de Software Brasil Remoto",
+    "React Native Expo",
+    "Design System Aura UI",
+    "Three.js WebGL Next.js",
+    "Node.js NestJS Supabase PostgreSQL",
     "Toolspace",
-    "Aura UI",
+    "Currículo Desenvolvedor Front-end",
   ],
   authors: [{ name: profile.name, url: profile.site }],
   creator: profile.name,
@@ -82,15 +82,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     url: profile.site,
-    title: "Adilson Adriano | Sites Profissionais, Sistemas Web, SaaS & 3D",
-    description,
+    title: SITE_TITLE_DEFAULT,
+    description: SITE_DESCRIPTION_DEFAULT,
     siteName: "Adilson Adriano",
     images: [defaultOgImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Adilson Adriano | Sites, Sistemas Web, Ferramentas SaaS & 3D",
-    description,
+    title: SITE_TITLE_DEFAULT,
+    description: SITE_DESCRIPTION_DEFAULT,
     images: [`${profile.site}/opengraph-image`],
   },
 };
@@ -121,18 +121,22 @@ export default function RootLayout({
           <SpatialHUD3D />
           <FloatingCTA />
         </World3DProvider>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-2SGKSNY82F"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-2SGKSNY82F');
-          `}
-        </Script>
+        {gaId ? (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${gaId}');
+              `}
+            </Script>
+          </>
+        ) : null}
       </body>
     </html>
   );

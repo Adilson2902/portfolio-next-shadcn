@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 
 interface SectionRevealProps {
   children: ReactNode;
@@ -8,12 +14,38 @@ interface SectionRevealProps {
   className?: string;
 }
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeImmediateReveal(listener: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+  const mq = window.matchMedia(REDUCED_MOTION_QUERY);
+  if (typeof mq.addEventListener === "function") {
+    mq.addEventListener("change", listener);
+    return () => mq.removeEventListener("change", listener);
+  }
+  mq.addListener?.(listener);
+  return () => mq.removeListener?.(listener);
+}
+
+function getImmediateRevealSnapshot(): boolean {
+  if (typeof window === "undefined") return false;
+  const reduced =
+    window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
+  return reduced || typeof IntersectionObserver === "undefined";
+}
+
+function getServerImmediateRevealSnapshot(): boolean {
+  return false;
+}
+
 /**
- * Lightweight GPU-only section reveal optimized for mobile:
+ * Lightweight GPU-only section reveal optimized for React 19 hydration & mobile:
+ * - Zero SSR/client hydration mismatch (consistent initial snapshot via useSyncExternalStore)
  * - Zero `filter: blur()` repaints across tall sections
- * - Triggers early (`rootMargin: "160px 0px"`, `threshold: 0.01`) so tall
- *   mobile stacks never wait invisibly
- * - Uses `content-visibility: auto` on mobile via `.reveal-section`
+ * - Triggers early (`rootMargin: "160px 0px"`, `threshold: 0.01`) so tall stacks never stall
+ * - Respects `prefers-reduced-motion: reduce` reactively
  */
 export function SectionReveal({
   children,
@@ -21,22 +53,24 @@ export function SectionReveal({
   className = "",
 }: SectionRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(() => {
-    if (typeof window === "undefined") return true;
-    const reduced =
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-    return reduced || typeof IntersectionObserver === "undefined";
-  });
+  const immediateReveal = useSyncExternalStore(
+    subscribeImmediateReveal,
+    getImmediateRevealSnapshot,
+    getServerImmediateRevealSnapshot,
+  );
+  const [intersected, setIntersected] = useState(false);
+
+  const visible = immediateReveal || intersected;
 
   useEffect(() => {
     if (visible) return;
     const el = ref.current;
-    if (!el) return;
+    if (!el || typeof IntersectionObserver === "undefined") return;
 
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
-          setVisible(true);
+          setIntersected(true);
           io.disconnect();
         }
       },

@@ -1,16 +1,17 @@
 import Link from "next/link";
 
 const navLinks = [
-  { href: "/#studio-3d", label: "Estúdio 3D" },
+  { href: "/curriculo", label: "Currículo" },
   { href: "/projetos", label: "Projetos" },
-  { href: "/servicos", label: "Serviços" },
-  { href: "/#solutions", label: "Simulador" },
+  { href: "/#studio-3d", label: "Estúdio 3D" },
+  { href: "/#stack", label: "Stack" },
   { href: "/blog", label: "Artigos" },
+  { href: "/servicos", label: "Serviços" },
 ];
 
 export function Navbar() {
   return (
-    <header className="site-header">
+    <header className="site-header no-print">
       <div className="header-inner">
         <Link
           href="/#home"
@@ -30,9 +31,9 @@ export function Navbar() {
           <Link
             href="/#contact"
             className="nav-contact"
-            aria-label="Vamos conversar"
+            aria-label="Contato"
           >
-            Vamos conversar <span aria-hidden="true">↗</span>
+            Contato <span aria-hidden="true">↗</span>
           </Link>
         </nav>
       </div>

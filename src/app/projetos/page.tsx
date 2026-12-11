@@ -1,12 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Code2,
+  FileText,
+  Globe,
+  Mail,
+} from "lucide-react";
 import { Card3D, Spotlight } from "aura-ui-effects";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProjectPreview3D } from "@/components/Projects/ProjectPreview3D";
 import { TechIcon } from "@/components/TechIcon";
-import { profile, projects } from "@/lib/portfolio";
+import {
+  getLiveProjects,
+  getSubdomainHost,
+  liveSites,
+  profile,
+  projects,
+} from "@/lib/portfolio";
 import {
   OG_IMAGE_URL,
   SITE_URL,
@@ -15,10 +29,11 @@ import {
   toCanonicalUrl,
 } from "@/lib/seo";
 
+const LIVE_PROJECTS_COUNT = getLiveProjects().length;
+
 export const metadata: Metadata = {
-  title: "Projetos & Estudos de Caso | Sites, SaaS, Sistemas & 3D",
-  description:
-    "Explore os estudos de caso de Adilson Adriano: Toolspace (+400 ferramentas), Aura UI, Sintonia em tempo real e modelos comerciais para negócios.",
+  title: `Projetos & Estudos de Caso (${projects.length}) | Engenharia Web, Rust, Mobile & 3D`,
+  description: `18 estudos de caso de Adilson Adriano: ${LIVE_PROJECTS_COUNT} produtos e verticais ativos em subdomínios *.toolspace.com.br (Toolspace, Aura UI, toolspaceDev em Rust, Valen Rush 3D, VidaSim, Sintonia, FIPE 3D, Fitness 3D, Medicina IA, ENEM, Residência, Crédito, Energia, MEI) + 4 estudos arquiteturais.`,
   alternates: { canonical: "/projetos/" },
   openGraph: {
     type: "website",
@@ -26,22 +41,20 @@ export const metadata: Metadata = {
     url: toCanonicalUrl("/projetos"),
     title: "Projetos & Estudos de Caso | Adilson Adriano",
     description:
-      "Arquitetura, desafios e entregas reais de plataformas SaaS, design systems 3D, sistemas web e apps mobile.",
+      "Problema, decisões de arquitetura, escopo verificável e stack de 14 produtos/verticais em produção no ecossistema Toolspace + 4 estudos arquiteturais web e mobile.",
     images: [defaultOgImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Projetos & Estudos de Caso | Adilson Adriano",
     description:
-      "Estudos de caso de plataformas web, sistemas sob medida, ferramentas online e interfaces 3D.",
+      "18 estudos de caso em produção e arquitetura documentada: Toolspace, Aura UI MCP, toolspaceDev (Rust), Valen Rush 3D, VidaSim e verticais especializadas.",
     images: [OG_IMAGE_URL],
   },
 };
 
 export default function ProjectsHubPage() {
-  const whatsappHref = `${profile.whatsapp}?text=${encodeURIComponent(
-    "Olá, Adilson! Vi seus estudos de caso no portfólio e quero conversar sobre um projeto para o meu negócio.",
-  )}`;
+  const pausedCount = projects.length - LIVE_PROJECTS_COUNT;
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -88,108 +101,173 @@ export default function ProjectsHubPage() {
       <header className="blog-hero">
         <p className="eyebrow">
           <span className="status-dot" aria-hidden="true" />
-          Estudos de Caso &amp; Modelos
+          {projects.length} Projetos · {LIVE_PROJECTS_COUNT} Subdomínios em
+          Produção · {liveSites.length} Endereços no Ecossistema
         </p>
         <h1>
-          Produtos em produção e{" "}
-          <span>estruturas prontas para adaptar.</span>
+          Sistemas em produção e{" "}
+          <span>arquiteturas documentadas.</span>
         </h1>
         <p className="blog-hero-lead">
-          Veja o desafio, as decisões técnicas, a stack e as possibilidades de
-          adaptação de cada projeto construído no ecossistema Toolspace e em
-          frentes comerciais.
+          Cada estudo detalha problema, papel de engenharia, decisões de
+          arquitetura, stack e escopo verificável — começando pelos 6 produtos
+          principais no ar (Toolspace, Aura UI, toolspaceDev em Rust, Valen Rush
+          3D, VidaSim e Sintonia), seguindo pelas 8 verticais especializadas
+          (FIPE 3D, Fitness 3D, Medicina IA, ENEM, Residência, Crédito, Energia
+          e MEI) e finalizando nos {pausedCount} estudos arquiteturais web e
+          mobile.
         </p>
       </header>
 
       <div className="project-grid">
-        {projects.map((p) => (
-          <Card3D
-            key={p.slug}
-            maxTilt={8}
-            scale={1.015}
-            className="project-card-wrap"
-          >
-            <article
-              className="project-card"
-              style={{ "--project-accent": p.accent } as CSSProperties}
+        {projects.map((p) => {
+          const host = getSubdomainHost(p.url);
+
+          return (
+            <Card3D
+              key={p.slug}
+              maxTilt={8}
+              scale={1.015}
+              className="project-card-wrap"
             >
-              <ProjectPreview3D project={p} />
-              <div className="project-top">
-                <span className="project-number" aria-hidden="true">
-                  {p.number}
-                </span>
-                <div className="project-badges">
-                  <span className="project-category">{p.category}</span>
-                  <span className={`status-badge ${p.status}`}>
-                    {p.status === "live" ? "No ar" : "Pausado"}
+              <article
+                className="project-card"
+                style={{ "--project-accent": p.accent } as CSSProperties}
+              >
+                <ProjectPreview3D project={p} />
+                <div className="project-top">
+                  <span className="project-number" aria-hidden="true">
+                    {p.number}
                   </span>
+                  <div className="project-badges">
+                    <span className="project-category">{p.category}</span>
+                    <span className={`status-badge ${p.status}`}>
+                      {p.status === "live" ? "Em produção" : "Estudo / Pausado"}
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <p className="project-niche">{p.nicheLabel}</p>
-              <h2>
-                <Link href={`/projetos/${p.slug}`}>{p.name}</Link>
-              </h2>
-              <p className="project-description">{p.description}</p>
-              <p className="project-commercial-pitch">{p.commercialPitch}</p>
-
-              <ul className="tags" aria-label={`Tecnologias de ${p.name}`}>
-                {p.stack.map((t) => (
-                  <li key={t}>
-                    <TechIcon name={t} size={14} />
-                    <span>{t}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="project-footer">
-                <Link
-                  href={`/projetos/${p.slug}`}
-                  className="project-case-link"
-                >
-                  <span>Estudo de caso</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
+                <p className="project-niche">{p.role}</p>
+                <h2>
+                  <Link href={`/projetos/${p.slug}`}>{p.name}</Link>
+                </h2>
                 {p.status === "live" ? (
-                  <a
-                    className="project-link"
-                    href={p.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <p style={{ margin: "-4px 0 12px" }}>
+                    <a
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="project-category"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "6px",
+                        color: "#a5f3fc",
+                        borderColor: "rgba(34, 211, 238, 0.34)",
+                        background: "rgba(6, 182, 212, 0.1)",
+                        textDecoration: "none",
+                        textAlign: "left",
+                      }}
+                    >
+                      <Globe size={11} aria-hidden="true" />
+                      <span>{host}</span>
+                      <span className="sr-only"> (abre em nova aba)</span>
+                    </a>
+                  </p>
+                ) : null}
+                <p className="project-description">{p.description}</p>
+
+                <ul
+                  className="service-deliverables"
+                  aria-label={`Destaques verificáveis de ${p.name}`}
+                >
+                  {p.verifiableHighlights.slice(0, 2).map((highlight) => (
+                    <li key={highlight}>
+                      <Check size={14} aria-hidden="true" />
+                      <span>{highlight}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <ul className="tags" aria-label={`Tecnologias de ${p.name}`}>
+                  {p.stack.map((t) => (
+                    <li key={t}>
+                      <TechIcon name={t} size={14} />
+                      <span>{t}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="project-footer">
+                  <Link
+                    href={`/projetos/${p.slug}`}
+                    className="project-case-link"
                   >
-                    Visitar {p.name}
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                    <span className="sr-only"> (abre em nova aba)</span>
-                  </a>
-                ) : (
-                  <span className="project-link paused">Deploy pausado</span>
-                )}
-              </div>
-            </article>
-          </Card3D>
-        ))}
+                    <span>Estudo de caso</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                  {p.status === "live" ? (
+                    <a
+                      className="project-link"
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Abrir {p.name}
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                      <span className="sr-only"> (abre em nova aba)</span>
+                    </a>
+                  ) : (
+                    <span className="project-link paused">
+                      Arquitetura documentada
+                    </span>
+                  )}
+                  {p.repoUrl ? (
+                    <a
+                      className="project-link"
+                      href={p.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Code2 size={15} aria-hidden="true" />
+                      <span>Código</span>
+                      <span className="sr-only"> (abre em nova aba)</span>
+                    </a>
+                  ) : null}
+                </div>
+              </article>
+            </Card3D>
+          );
+        })}
       </div>
 
       <Spotlight className="article-cta-box" size={440} intensity={0.12}>
-        <p className="eyebrow">Projeto sob medida</p>
-        <h2>Quer adaptar uma dessas arquiteturas para sua empresa?</h2>
+        <p className="eyebrow">Recrutamento &amp; Engenharia</p>
+        <h2>Avaliando meu perfil para uma vaga ou projeto técnico?</h2>
         <p>
-          Explore o Estúdio 3D ou envie uma mensagem no WhatsApp para alinharmos
-          escopo e prazos.
+          Confira o currículo completo em formato web/PDF com todos os{" "}
+          {liveSites.length} subdomínios ativos, explore o repositório público
+          deste portfólio ou inicie uma conversa direta.
         </p>
         <div className="actions">
+          <Link className="button primary" href="/curriculo">
+            <FileText size={16} aria-hidden="true" />
+            <span>Ver Currículo / CV</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
           <a
-            className="button primary"
-            href={whatsappHref}
+            className="button secondary"
+            href={profile.githubRepo}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <MessageCircle size={16} aria-hidden="true" />
-            <span>Conversar no WhatsApp</span>
+            <Code2 size={16} aria-hidden="true" />
+            <span>Código deste portfólio</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
             <span className="sr-only"> (abre em nova aba)</span>
           </a>
-          <Link className="button secondary" href="/#studio-3d">
-            <span>Abrir Estúdio 3D</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
+          <Link className="button secondary" href="/#contact">
+            <Mail size={16} aria-hidden="true" />
+            <span>Entrar em contato</span>
           </Link>
         </div>
       </Spotlight>

@@ -22,19 +22,21 @@ const STORAGE_KEY = "portfolio-3d-mode";
 const PRESET_ORDER: World3DPreset[] = ["orbital", "cyber", "zen"];
 
 const SECTION_CHAPTER_MAP: Record<string, string> = {
-  home: "HERO",
-  "studio-3d": "ESTÚDIO 3D",
+  home: "INÍCIO",
   projects: "PROJETOS",
-  velocity: "ENTREGA IA",
-  services: "SOLUÇÕES",
-  solutions: "SIMULADOR",
-  live: "NO AR",
+  "studio-3d": "ESTÚDIO 3D",
+  stack: "STACK",
   tech: "STACK",
-  insights: "BLOG",
   about: "SOBRE",
-  activity: "MOVIMENTAÇÕES",
-  faq: "FAQ",
+  activity: "TRAJETÓRIA",
+  velocity: "ENGENHARIA",
+  "live-sites": "EM PRODUÇÃO",
+  live: "EM PRODUÇÃO",
+  insights: "ARTIGOS",
   contact: "CONTATO",
+  services: "SERVIÇOS",
+  solutions: "SIMULADOR",
+  faq: "FAQ",
 };
 
 interface World3DContextValue {
@@ -87,11 +89,12 @@ function writePreference(next: World3DPreference) {
   preferenceListeners.forEach((listener) => listener());
 }
 
-function resolveRouteChapter(pathname: string | null): string {
-  if (!pathname || pathname === "/") return "HERO";
+export function resolveRouteChapter(pathname: string | null): string {
+  if (!pathname || pathname === "/") return "INÍCIO";
+  if (pathname.startsWith("/curriculo")) return "CURRÍCULO";
   if (pathname.startsWith("/servicos")) return "SERVIÇOS";
   if (pathname.startsWith("/projetos")) return "ESTUDO DE CASO";
-  if (pathname.startsWith("/blog")) return "BLOG";
+  if (pathname.startsWith("/blog")) return "ARTIGOS";
   return "PORTFÓLIO";
 }
 
@@ -104,7 +107,7 @@ export function World3DProvider({ children }: { children: ReactNode }) {
     getServerPreferenceSnapshot,
   );
   const [preset, setPreset] = useState<World3DPreset>("orbital");
-  const [scrollChapter, setScrollChapter] = useState<string>("HERO");
+  const [scrollChapter, setScrollChapter] = useState<string>("INÍCIO");
 
   const is3DActive =
     capabilities.supported &&
@@ -213,7 +216,7 @@ export function useWorld3D(): World3DContextValue {
       userPreference: "auto",
       is3DActive: false,
       preset: "orbital",
-      activeChapter: "HERO",
+      activeChapter: "INÍCIO",
       toggle3D: () => {},
       enable3D: () => {},
       cyclePreset: () => {},

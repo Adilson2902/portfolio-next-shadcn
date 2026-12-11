@@ -7,15 +7,24 @@ import {
   ArrowUpRight,
   BookOpen,
   Check,
+  Code2,
+  FileText,
+  Globe,
   Layers,
-  MessageCircle,
+  Mail,
+  ShieldCheck,
 } from "lucide-react";
 import { Spotlight } from "aura-ui-effects";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Studio3D } from "@/components/Studio3D";
 import { TechIcon } from "@/components/TechIcon";
 import { articles } from "@/lib/articles";
-import { getProjectBySlug, profile, projects } from "@/lib/portfolio";
+import {
+  getProjectBySlug,
+  getSubdomainHost,
+  profile,
+  projects,
+} from "@/lib/portfolio";
 import {
   OG_IMAGE_URL,
   SITE_URL,
@@ -87,18 +96,23 @@ export default async function ProjectCaseStudyPage({
     project.relatedArticleSlugs.includes(a.slug),
   );
 
-  const whatsappHref = `${profile.whatsapp}?text=${encodeURIComponent(
-    `Olá, Adilson! Li o estudo de caso de ${project.name} (${project.nicheLabel}) e quero conversar sobre um projeto nesse estilo.`,
-  )}`;
-
   const caseUrl = toCanonicalUrl(`/projetos/${project.slug}`);
+  const subdomainHost = getSubdomainHost(project.url);
   const appCategory =
-    project.previewType === "design-system"
+    project.previewType === "design-system" || project.previewType === "ide"
       ? "DeveloperApplication"
-      : project.previewType === "dashboard" ||
-          project.previewType === "booking"
-        ? "BusinessApplication"
-        : "WebApplication";
+      : project.previewType === "game3d"
+        ? "GameApplication"
+        : project.previewType === "dashboard" ||
+            project.previewType === "booking"
+          ? "BusinessApplication"
+          : "WebApplication";
+
+  const operatingSystem = project.stack.includes("Rust")
+    ? "Windows, macOS, Linux, Web"
+    : project.stack.some((s) => /React Native|Expo/i.test(s))
+      ? "Web, Android, iOS"
+      : "Web";
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -108,11 +122,7 @@ export default async function ProjectCaseStudyPage({
         "@id": `${caseUrl}#app`,
         name: project.name,
         applicationCategory: appCategory,
-        operatingSystem: project.stack.some((s) =>
-          /React Native|Expo/i.test(s),
-        )
-          ? "Web, Android, iOS"
-          : "Web",
+        operatingSystem,
         description: project.metaDescription,
         url: project.status === "live" ? project.url : caseUrl,
         mainEntityOfPage: caseUrl,
@@ -147,15 +157,40 @@ export default async function ProjectCaseStudyPage({
           <span>Todos os projetos</span>
         </Link>
         <div className="project-badges">
+          {project.status === "live" ? (
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="project-category"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                color: "#a5f3fc",
+                borderColor: "rgba(34, 211, 238, 0.34)",
+                background: "rgba(6, 182, 212, 0.1)",
+                textDecoration: "none",
+              }}
+            >
+              <Globe size={11} aria-hidden="true" />
+              <span>{subdomainHost}</span>
+              <span className="sr-only"> (abre em nova aba)</span>
+            </a>
+          ) : null}
           <span className="project-category">{project.category}</span>
           <span className={`status-badge ${project.status}`}>
-            {project.status === "live" ? "No ar" : "Modelo / Pausado"}
+            {project.status === "live"
+              ? "Em produção"
+              : "Estudo arquitetural"}
           </span>
         </div>
       </div>
 
       <header className="service-detail-hero">
-        <p className="project-niche">{project.nicheLabel}</p>
+        <p className="project-niche">
+          {project.nicheLabel} · {project.role}
+        </p>
         <h1>{project.name}</h1>
         <p className="article-description">{project.description}</p>
 
@@ -176,24 +211,36 @@ export default async function ProjectCaseStudyPage({
               rel="noopener noreferrer"
               className="button primary"
             >
-              <span>Visitar {project.name} no ar</span>
+              <span>Abrir {project.name} em produção</span>
               <ArrowUpRight size={15} aria-hidden="true" />
               <span className="sr-only"> (abre em nova aba)</span>
             </a>
           ) : null}
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={project.status === "live" ? "button secondary" : "button primary"}
+          {project.repoUrl ? (
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="button secondary"
+            >
+              <Code2 size={16} aria-hidden="true" />
+              <span>Ver código no GitHub</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+              <span className="sr-only"> (abre em nova aba)</span>
+            </a>
+          ) : null}
+          <Link
+            href="/curriculo"
+            className={
+              project.status === "live" ? "button secondary" : "button primary"
+            }
           >
-            <MessageCircle size={16} aria-hidden="true" />
-            <span>Quero algo nesse estilo</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
-            <span className="sr-only"> (abre em nova aba)</span>
-          </a>
-          <Link href="/#solutions" className="button secondary">
-            <span>Simular escopo em 30s</span>
+            <FileText size={16} aria-hidden="true" />
+            <span>Ver Currículo / CV</span>
+          </Link>
+          <Link href="/#contact" className="button secondary">
+            <Mail size={16} aria-hidden="true" />
+            <span>Entrar em contato</span>
           </Link>
         </div>
       </header>
@@ -204,19 +251,45 @@ export default async function ProjectCaseStudyPage({
 
       <div className="service-detail-columns">
         <section className="detail-panel" aria-labelledby="challenge-title">
-          <h2 id="challenge-title">O desafio</h2>
+          <h2 id="challenge-title">Problema &amp; contexto</h2>
           <p>{project.challenge}</p>
         </section>
 
         <section className="detail-panel" aria-labelledby="delivery-title">
-          <h2 id="delivery-title">O que foi desenvolvido</h2>
+          <h2 id="delivery-title">Solução entregue</h2>
           <p>{project.delivery}</p>
         </section>
       </div>
 
       <div className="service-detail-columns">
+        <section className="detail-panel" aria-labelledby="decisions-title">
+          <h2 id="decisions-title">Decisões de arquitetura</h2>
+          <ul className="service-deliverables">
+            {project.architectureDecisions.map((item) => (
+              <li key={item}>
+                <Layers size={15} aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="detail-panel" aria-labelledby="highlights-title">
+          <h2 id="highlights-title">Escopo verificável</h2>
+          <ul className="service-deliverables">
+            {project.verifiableHighlights.map((item) => (
+              <li key={item}>
+                <ShieldCheck size={15} aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <div className="service-detail-columns">
         <section className="detail-panel" aria-labelledby="features-title">
-          <h2 id="features-title">Principais entregas</h2>
+          <h2 id="features-title">Principais entregas funcionais</h2>
           <ul className="service-deliverables">
             {project.features.map((item) => (
               <li key={item}>
@@ -228,7 +301,7 @@ export default async function ProjectCaseStudyPage({
         </section>
 
         <section className="detail-panel" aria-labelledby="arch-title">
-          <h2 id="arch-title">Destaques de arquitetura</h2>
+          <h2 id="arch-title">Fundamentos técnicos</h2>
           <ul className="service-deliverables">
             {project.architectureHighlights.map((item) => (
               <li key={item}>
@@ -241,44 +314,46 @@ export default async function ProjectCaseStudyPage({
       </div>
 
       <Spotlight className="article-cta-box" size={440} intensity={0.12}>
-        <p className="eyebrow">Adaptação comercial</p>
-        <h2>Como aplicar isso no seu negócio</h2>
+        <p className="eyebrow">Recrutamento &amp; Contato Técnico</p>
+        <h2>Quer aprofundar essa arquitetura em uma entrevista ou conversa técnica?</h2>
         <p>{project.commercialPitch}</p>
         <div className="actions">
+          <Link className="button primary" href="/curriculo">
+            <FileText size={16} aria-hidden="true" />
+            <span>Abrir Currículo / CV</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
           <a
-            className="button primary"
-            href={whatsappHref}
+            className="button secondary"
+            href={profile.linkedin}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <MessageCircle size={16} aria-hidden="true" />
-            <span>Orçar projeto similar no WhatsApp</span>
+            <span>LinkedIn</span>
+            <ArrowUpRight size={15} aria-hidden="true" />
             <span className="sr-only"> (abre em nova aba)</span>
           </a>
-          <Link className="button secondary" href="/#solutions">
-            <span>Montar escopo no simulador</span>
+          <a
+            className="button secondary"
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Code2 size={15} aria-hidden="true" />
+            <span>GitHub</span>
             <ArrowUpRight size={15} aria-hidden="true" />
+            <span className="sr-only"> (abre em nova aba)</span>
+          </a>
+          <Link className="button secondary" href="/#contact">
+            <Mail size={15} aria-hidden="true" />
+            <span>Entrar em contato</span>
           </Link>
         </div>
       </Spotlight>
 
-      {relatedServices.length > 0 ? (
-        <section className="detail-section" aria-labelledby="case-services-title">
-          <h2 id="case-services-title">Serviços relacionados</h2>
-          <div className="detail-chip-links">
-            {relatedServices.map((service) => (
-              <Link key={service.slug} href={`/servicos/${service.slug}`}>
-                <span>{service.shortTitle}</span>
-                <ArrowRight size={13} aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
       {relatedArticles.length > 0 ? (
         <section className="detail-section" aria-labelledby="case-articles-title">
-          <h2 id="case-articles-title">Artigos relacionados</h2>
+          <h2 id="case-articles-title">Artigos técnicos relacionados</h2>
           <div className="article-related-grid">
             {relatedArticles.map((article) => (
               <Link
@@ -293,6 +368,20 @@ export default async function ProjectCaseStudyPage({
                   <span>Ler guia</span>
                   <ArrowUpRight size={14} aria-hidden="true" />
                 </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {relatedServices.length > 0 ? (
+        <section className="detail-section" aria-labelledby="case-services-title">
+          <h2 id="case-services-title">Frentes relacionadas em serviços</h2>
+          <div className="detail-chip-links">
+            {relatedServices.map((service) => (
+              <Link key={service.slug} href={`/servicos/${service.slug}`}>
+                <span>{service.shortTitle}</span>
+                <ArrowRight size={13} aria-hidden="true" />
               </Link>
             ))}
           </div>

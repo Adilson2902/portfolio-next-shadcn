@@ -1,0 +1,627 @@
+/* ==========================================================================
+   Printable ATS Résumé Styles (@media print — Home & /curriculo/)
+   ========================================================================== */
+.print-resume {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 9mm 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    animation: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body::before,
+  body::after {
+    display: none !important;
+  }
+
+  /* Hide all interactive chrome, WebGL layers, floating widgets & non-print controls */
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .breadcrumbs,
+  .no-print,
+  .world-3d-canvas,
+  .world3d-layer,
+  .spatial-hud,
+  .spatial-hud-3d,
+  .floating-cta,
+  .floating-whatsapp-cta,
+  .fixed,
+  nav,
+  button {
+    display: none !important;
+  }
+
+  main {
+    display: block !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Home `/` only: hide homepage sections so .print-resume prints cleanly alone */
+  main:not(:has(.print-resume-page)) > :not(.print-resume) {
+    display: none !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     1) Home `/` compact 1–2 page ATS résumé (.print-resume)
+     ------------------------------------------------------------------------ */
+  .print-resume {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 8pt !important;
+    line-height: 1.28 !important;
+    color: #111827 !important;
+  }
+
+  .print-resume * {
+    visibility: visible !important;
+    color: inherit !important;
+  }
+
+  .print-resume header {
+    border-bottom: 1.5pt solid #402766 !important;
+    margin-bottom: 6pt !important;
+    padding-bottom: 5pt !important;
+  }
+
+  .print-resume .resume-name {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 16.5pt !important;
+    line-height: 1.15 !important;
+    margin: 0 0 2pt !important;
+    font-weight: 700 !important;
+    color: #111827 !important;
+  }
+
+  .print-resume .resume-headline {
+    font-size: 9pt !important;
+    font-weight: 700 !important;
+    color: #402766 !important;
+    margin: 0 0 2.5pt !important;
+  }
+
+  .print-resume .resume-contact-line,
+  .print-resume .resume-links-line {
+    font-size: 7.75pt !important;
+    color: #374151 !important;
+    margin: 1pt 0 !important;
+  }
+
+  .print-resume h2 {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 9pt !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    margin: 7pt 0 3.5pt !important;
+    padding-bottom: 1.5pt !important;
+    border-bottom: 0.5pt solid #d1d5db !important;
+    color: #402766 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .print-resume h3 {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 8.25pt !important;
+    margin: 0 0 1.5pt !important;
+    font-weight: 700 !important;
+    color: #111827 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .print-resume p {
+    margin: 1.5pt 0 !important;
+  }
+
+  .print-resume ul {
+    margin: 1.5pt 0 3pt !important;
+    padding-left: 12pt !important;
+  }
+
+  .print-resume li {
+    margin: 1pt 0 !important;
+    break-inside: avoid !important;
+  }
+
+  .print-resume .resume-skills-list {
+    list-style: none !important;
+    padding-left: 0 !important;
+  }
+
+  .print-resume .resume-flagship-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 5pt 10pt !important;
+    margin-bottom: 5pt !important;
+  }
+
+  .print-resume .resume-project,
+  .print-resume .resume-trajectory,
+  .print-resume .resume-studies {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin: 0 0 4.5pt !important;
+  }
+
+  .print-resume .resume-flagship-grid .resume-project {
+    margin: 0 !important;
+    padding-bottom: 4pt !important;
+    border-bottom: 0.5pt solid #e5e7eb !important;
+  }
+
+  .print-resume .resume-project-role-line {
+    font-size: 7.4pt !important;
+    color: #402766 !important;
+    margin: 0 0 1.5pt !important;
+  }
+
+  .print-resume .resume-project-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: baseline !important;
+    gap: 6pt !important;
+    flex-wrap: wrap !important;
+  }
+
+  .print-resume .resume-project-row a {
+    font-size: 7.25pt !important;
+    color: #402766 !important;
+  }
+
+  .print-resume .resume-stack {
+    font-size: 7.4pt !important;
+    color: #374151 !important;
+  }
+
+  .print-resume .resume-compact-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 2pt 10pt !important;
+    list-style: none !important;
+    padding-left: 0 !important;
+    font-size: 7.4pt !important;
+  }
+
+  .print-resume .resume-ecosystem-groups {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4pt 10pt !important;
+  }
+
+  .print-resume .resume-ecosystem-group {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-resume .resume-ecosystem-list {
+    list-style: none !important;
+    padding-left: 0 !important;
+    margin: 2pt 0 0 !important;
+    font-size: 7.25pt !important;
+    line-height: 1.3 !important;
+  }
+
+  .print-resume a {
+    color: #1f2937 !important;
+    text-decoration: none !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     2) Dedicated /curriculo/ flagship ATS 2-page A4 print stylesheet
+     ------------------------------------------------------------------------ */
+  .print-resume-page {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .cv-page {
+    max-width: 100% !important;
+    gap: 0 !important;
+  }
+
+  .cv-sheet {
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 8.25pt !important;
+    line-height: 1.3 !important;
+    color: #111827 !important;
+  }
+
+  .cv-sheet::before {
+    display: none !important;
+  }
+
+  .cv-print-hide-extra {
+    display: none !important;
+  }
+
+  .cv-header {
+    padding-bottom: 6pt !important;
+    border-bottom: 1.5pt solid #402766 !important;
+  }
+
+  .cv-header h1 {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 18pt !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.02em !important;
+    color: #111827 !important;
+    margin: 0 0 2pt !important;
+  }
+
+  .cv-headline {
+    font-size: 9.25pt !important;
+    font-weight: 700 !important;
+    color: #402766 !important;
+    margin: 0 0 4pt !important;
+  }
+
+  .cv-contact-list {
+    gap: 2pt 10pt !important;
+  }
+
+  .cv-contact-list li {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 7.75pt !important;
+    color: #1f2937 !important;
+  }
+
+  .cv-contact-list svg {
+    display: none !important;
+  }
+
+  .cv-contact-list a,
+  .cv-project-links a,
+  .cv-vertical-host,
+  .cv-live-grid a {
+    color: #1f2937 !important;
+    text-decoration: none !important;
+  }
+
+  .cv-section {
+    padding-top: 6pt !important;
+    margin-top: 6pt !important;
+    border-top: 0 !important;
+  }
+
+  .cv-header + .cv-section {
+    margin-top: 6pt !important;
+  }
+
+  .cv-section h2 {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 9.25pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    color: #402766 !important;
+    border-bottom: 0.75pt solid #d1d5db !important;
+    padding-bottom: 2pt !important;
+    margin: 0 0 4.5pt !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .cv-subheading {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 8.25pt !important;
+    color: #374151 !important;
+    margin: 4.5pt 0 2pt !important;
+    break-after: avoid !important;
+  }
+
+  .cv-summary-text,
+  .cv-bullet-list,
+  .cv-project-desc,
+  .cv-trajectory-card p {
+    font-size: 8pt !important;
+    line-height: 1.3 !important;
+    color: #111827 !important;
+  }
+
+  .cv-bullet-list {
+    gap: 1.5pt !important;
+    padding-left: 12pt !important;
+  }
+
+  .cv-bullet-list li::marker {
+    color: #402766 !important;
+  }
+
+  .cv-bullet-list strong {
+    color: #111827 !important;
+  }
+
+  /* Compact ATS skills layout */
+  .cv-skills-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4.5pt 12pt !important;
+  }
+
+  .cv-skill-card {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    break-inside: avoid !important;
+  }
+
+  .cv-skill-card h3 {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 8.25pt !important;
+    color: #111827 !important;
+    margin: 0 0 1.5pt !important;
+  }
+
+  .cv-skill-tags {
+    gap: 0 !important;
+  }
+
+  .cv-skill-tags li {
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #1f2937 !important;
+    font-size: 7.75pt !important;
+    line-height: 1.3 !important;
+  }
+
+  .cv-skill-tags li:not(:last-child)::after {
+    content: " · ";
+    white-space: pre;
+    color: #6b7280 !important;
+  }
+
+  .cv-skill-icon {
+    display: none !important;
+  }
+
+  /* Balanced 2-column ATS grid for the 6 flagship projects + full-width OSS note */
+  .cv-projects-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6pt 12pt !important;
+  }
+
+  .cv-trajectory-list {
+    gap: 5pt !important;
+  }
+
+  .cv-project-card,
+  .cv-project-card-oss,
+  .cv-trajectory-card {
+    padding: 0 0 4.5pt !important;
+    border: 0 !important;
+    border-bottom: 0.5pt solid #e5e7eb !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    gap: 2pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cv-project-card-oss {
+    grid-column: 1 / -1 !important;
+    border-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .cv-trajectory-card:last-child {
+    border-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .cv-project-head h3,
+  .cv-trajectory-head h3 {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 8.75pt !important;
+    color: #111827 !important;
+    margin: 0 !important;
+  }
+
+  .cv-project-role,
+  .cv-period {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 7.4pt !important;
+    color: #402766 !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+  }
+
+  .cv-project-head .status-badge,
+  .cv-oss-badge {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 7pt !important;
+    color: #374151 !important;
+    border: 0.5pt solid #9ca3af !important;
+    background: transparent !important;
+    padding: 0.5pt 4pt !important;
+  }
+
+  .cv-project-desc {
+    display: none !important;
+  }
+
+  .cv-project-card-oss .cv-project-desc {
+    display: block !important;
+  }
+
+  .cv-project-meta {
+    gap: 2pt !important;
+    padding-top: 2pt !important;
+    border-top: 0 !important;
+  }
+
+  .cv-inline-stack {
+    gap: 0 !important;
+  }
+
+  .cv-inline-stack li {
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #374151 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 7.4pt !important;
+  }
+
+  .cv-inline-stack li:not(:last-child)::after {
+    content: " · ";
+    white-space: pre;
+    color: #9ca3af !important;
+  }
+
+  .cv-project-links {
+    gap: 2pt 10pt !important;
+  }
+
+  .cv-project-links a {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 7.4pt !important;
+  }
+
+  .cv-project-links svg,
+  .cv-vertical-host svg {
+    display: none !important;
+  }
+
+  .cv-link-prefix {
+    color: #4b5563 !important;
+  }
+
+  /* Specialized Live Verticals (8) — compact 2-column ATS summary */
+  .cv-verticals-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4pt 12pt !important;
+  }
+
+  .cv-vertical-card {
+    padding: 0 0 3.5pt !important;
+    border: 0 !important;
+    border-bottom: 0.5pt solid #e5e7eb !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    gap: 1.5pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cv-vertical-head h3 {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 8.25pt !important;
+    color: #111827 !important;
+  }
+
+  .cv-vertical-host {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 7.3pt !important;
+    color: #402766 !important;
+  }
+
+  .cv-vertical-desc {
+    font-size: 7.4pt !important;
+    line-height: 1.28 !important;
+    color: #374151 !important;
+  }
+
+  .cv-vertical-footer {
+    padding-top: 0 !important;
+    border-top: 0 !important;
+  }
+
+  .cv-vertical-stack {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 7pt !important;
+    color: #4b5563 !important;
+  }
+
+  /* All 22 Live HTTPS Subdomains — clean 3-column grouped ATS directory */
+  .cv-live-groups {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 4pt 10pt !important;
+  }
+
+  .cv-live-group {
+    gap: 2.5pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .cv-live-group-title {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 7.75pt !important;
+    color: #402766 !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  .cv-live-grid {
+    grid-template-columns: 1fr !important;
+    gap: 2pt !important;
+  }
+
+  .cv-live-grid li {
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    gap: 0 !important;
+    break-inside: avoid !important;
+  }
+
+  .cv-live-grid a {
+    justify-content: flex-start !important;
+    gap: 3pt !important;
+  }
+
+  .cv-live-grid a strong {
+    font-size: 7.4pt !important;
+    color: #111827 !important;
+  }
+
+  .cv-live-grid a span {
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 7.1pt !important;
+    color: #402766 !important;
+  }
+
+  .cv-live-grid p {
+    display: none !important;
+  }
+}

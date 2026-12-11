@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const dynamic = "force-static";
 export const alt =
-  "Adilson Adriano — Sites, Sistemas Web, Ferramentas Online & Interfaces 3D";
+  "Adilson Adriano — Desenvolvedor Front-end & Full-Stack | React, Next.js, TypeScript & Web 3D";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -47,7 +47,7 @@ export default function Image() {
               fontWeight: 700,
             }}
           >
-            ADILSON ADRIANO · ENGENHARIA WEB, IA &amp; 3D
+            ADILSON ADRIANO · FRONT-END &amp; FULL-STACK ENGINEER
           </div>
           <div
             style={{
@@ -56,31 +56,31 @@ export default function Image() {
               fontWeight: 700,
             }}
           >
-            +400 ferramentas no ar
+            Maceió, AL · Brasil · Remoto
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <div
             style={{
-              fontSize: 66,
+              fontSize: 64,
               fontWeight: 700,
               lineHeight: 1.08,
               letterSpacing: -2,
             }}
           >
-            Sites, Sistemas &amp; Ferramentas
+            Front-end &amp; Full-Stack
           </div>
           <div
             style={{
-              fontSize: 66,
+              fontSize: 58,
               fontWeight: 700,
-              lineHeight: 1.08,
+              lineHeight: 1.1,
               letterSpacing: -2,
               color: "#c4b5fd",
             }}
           >
-            Feitos para Atrair Clientes.
+            React, Next.js, TypeScript &amp; Web 3D.
           </div>
         </div>
 
@@ -93,11 +93,11 @@ export default function Image() {
             paddingTop: 26,
           }}
         >
-          <div style={{ fontSize: 24, color: "#cbd5e1" }}>
-            Next.js · Three.js · Cursor &amp; Claude · Supabase · React Native
+          <div style={{ fontSize: 23, color: "#cbd5e1" }}>
+            Toolspace (+400 tools) · Aura UI (npm) · React Native · Three.js
           </div>
-          <div style={{ fontSize: 24, color: "#a78bfa", fontWeight: 700 }}>
-            adilson.toolspace.com.br
+          <div style={{ fontSize: 23, color: "#a78bfa", fontWeight: 700 }}>
+            adilson.toolspace.com.br/curriculo
           </div>
         </div>
       </div>

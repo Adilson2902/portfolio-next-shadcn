@@ -13,6 +13,13 @@ const CHAPTER_LIGHT_COLORS = [
   new THREE.Color("#a855f7"),
 ];
 
+const FOG_ARGS: [string, number, number] = ["#070312", 8.5, 29];
+const WIREFRAME_GEO_ARGS: [number, number] = [1.82, 1];
+const CORE_GEO_ARGS: [number, number] = [1.02, 0];
+const SAT_ONE_GEO_ARGS: [number, number, number] = [0.075, 16, 16];
+const SAT_TWO_GEO_ARGS: [number, number, number] = [0.065, 16, 16];
+const SHARD_GEO_ARGS: [number, number] = [1, 0];
+
 interface CorridorShard {
   x: number;
   y: number;
@@ -68,6 +75,38 @@ function setSceneEnvironment(
   const previous = scene.environment;
   scene.environment = texture;
   return previous;
+}
+
+function WebGLContextMonitor({
+  onContextLost,
+  onContextRestored,
+}: {
+  onContextLost?: () => void;
+  onContextRestored?: () => void;
+}) {
+  const { gl } = useThree();
+
+  useEffect(() => {
+    const dom = gl.domElement;
+    if (!dom) return;
+
+    const handleLost = (event: Event) => {
+      event.preventDefault();
+      onContextLost?.();
+    };
+    const handleRestored = () => {
+      onContextRestored?.();
+    };
+
+    dom.addEventListener("webglcontextlost", handleLost);
+    dom.addEventListener("webglcontextrestored", handleRestored);
+    return () => {
+      dom.removeEventListener("webglcontextlost", handleLost);
+      dom.removeEventListener("webglcontextrestored", handleRestored);
+    };
+  }, [gl, onContextLost, onContextRestored]);
+
+  return null;
 }
 
 function ProceduralStudioEnv() {
@@ -144,60 +183,149 @@ function WorldRigAndMonuments({
   const keyLightRef = useRef<THREE.PointLight>(null);
   const rimLightRef = useRef<THREE.PointLight>(null);
 
+  // Cached scroll state updated via passive scroll/resize listeners — zero layout reads inside useFrame.
+  const scrollProgressRef = useRef(0);
+  const maxScrollRef = useRef(1);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof document === "undefined") {
+      return;
+    }
+
+    const updateScroll = () => {
+      scrollProgressRef.current = THREE.MathUtils.clamp(
+        window.scrollY / maxScrollRef.current,
+        0,
+        1,
+      );
+    };
+
+    const updateMetrics = () => {
+      maxScrollRef.current = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      updateScroll();
+    };
+
+    updateMetrics();
+
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    window.addEventListener("resize", updateMetrics, { passive: true });
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(updateMetrics);
+      ro.observe(document.documentElement);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", updateScroll);
+      window.removeEventListener("resize", updateMetrics);
+      ro?.disconnect();
+    };
+  }, []);
+
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const starPositions = useMemo(
     () => createStarPositions(compact ? 65 : 180),
     [compact],
   );
+  const starAttrArgs = useMemo<[Float32Array, number]>(
+    () => [starPositions, 3],
+    [starPositions],
+  );
   const shards = useMemo(
     () => createCorridorShards(compact ? 12 : 30),
     [compact],
   );
+  const instancedArgs = useMemo<[undefined, undefined, number]>(
+    () => [undefined, undefined, shards.length],
+    [shards.length],
+  );
   const torusSegments = compact ? 48 : 88;
+  const ringOneArgs = useMemo<[number, number, number, number]>(
+    () => [2.24, 0.022, 12, torusSegments],
+    [torusSegments],
+  );
+  const ringTwoArgs = useMemo<[number, number, number, number]>(
+    () => [2.58, 0.018, 12, torusSegments],
+    [torusSegments],
+  );
+  const gridArgs = useMemo<[number, number, string, string]>(
+    () => [
+      42,
+      28,
+      preset === "cyber" ? "#22d3ee" : "#8b5cf6",
+      preset === "cyber" ? "#1e3a8a" : "#2e1065",
+    ],
+    [preset],
+  );
+
+  // Mobile softens monument presence slightly so text remains crisp while keeping desktop vivid.
+  const intensityScale = compact ? 0.68 : 1;
+  const gridOpacity =
+    (preset === "cyber" ? 0.42 : preset === "zen" ? 0.12 : 0.24) *
+    (compact ? 0.65 : 1);
+  const wireframeOpacity =
+    (preset === "cyber" ? 0.44 : preset === "zen" ? 0.16 : 0.28) *
+    (compact ? 0.65 : 1);
+  const monumentBaseZ = compact ? -1.45 : -0.6;
+  const monumentScale = compact ? 0.78 : 1;
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const materials = Array.isArray(grid.material)
+      ? grid.material
+      : [grid.material];
+    for (const mat of materials) {
+      mat.transparent = true;
+      mat.opacity = gridOpacity;
+      mat.needsUpdate = true;
+    }
+  }, [gridOpacity, gridArgs]);
+
   const speedMultiplier =
     preset === "cyber" ? 1.35 : preset === "zen" ? 0.58 : 1;
 
   useFrame((state, delta) => {
-    if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+    if (
+      typeof document !== "undefined" &&
+      document.visibilityState === "hidden"
+    ) {
       return;
     }
 
-    const dt = Math.min(delta, 0.05) * speedMultiplier;
+    const rawDt = Math.min(delta, 0.05);
+    const dt = rawDt * speedMultiplier;
     const t = state.clock.getElapsedTime();
     const px = compact ? 0 : THREE.MathUtils.clamp(state.pointer.x, -1, 1);
     const py = compact ? 0 : THREE.MathUtils.clamp(state.pointer.y, -1, 1);
+    const scrollProgress = scrollProgressRef.current;
 
-    const maxScroll =
-      typeof document !== "undefined"
-        ? Math.max(
-            1,
-            document.documentElement.scrollHeight - window.innerHeight,
-          )
-        : 1;
-    const scrollProgress =
-      typeof window !== "undefined"
-        ? THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1)
-        : 0;
-
-    // Camera choreography along a smooth 3D S-curve
+    // Camera choreography along a smooth 3D S-curve (frame-rate independent damping)
     const targetCamX = Math.sin(scrollProgress * Math.PI * 2) * 0.95 + px * 0.34;
     const targetCamY = -scrollProgress * 5.2 + py * 0.22;
     const targetCamZ = 7.1 - scrollProgress * 3.8;
 
-    state.camera.position.x = THREE.MathUtils.lerp(
+    state.camera.position.x = THREE.MathUtils.damp(
       state.camera.position.x,
       targetCamX,
-      0.05,
+      3.1,
+      rawDt,
     );
-    state.camera.position.y = THREE.MathUtils.lerp(
+    state.camera.position.y = THREE.MathUtils.damp(
       state.camera.position.y,
       targetCamY,
-      0.05,
+      3.1,
+      rawDt,
     );
-    state.camera.position.z = THREE.MathUtils.lerp(
+    state.camera.position.z = THREE.MathUtils.damp(
       state.camera.position.z,
       targetCamZ,
-      0.05,
+      3.1,
+      rawDt,
     );
     state.camera.lookAt(
       targetCamX * 0.25,
@@ -225,25 +353,29 @@ function WorldRigAndMonuments({
     // Hero crystal monument
     const baseMonumentX = state.viewport.width > 8.5 ? 1.55 : 0;
     if (monumentRef.current) {
-      monumentRef.current.position.x = THREE.MathUtils.lerp(
+      monumentRef.current.position.x = THREE.MathUtils.damp(
         monumentRef.current.position.x,
         baseMonumentX + px * 0.3,
-        0.06,
+        3.7,
+        rawDt,
       );
-      monumentRef.current.position.y = THREE.MathUtils.lerp(
+      monumentRef.current.position.y = THREE.MathUtils.damp(
         monumentRef.current.position.y,
-        0.15 + Math.sin(t * 0.85) * 0.2 + py * 0.18,
-        0.06,
+        (compact ? -0.35 : 0.15) + Math.sin(t * 0.85) * 0.2 + py * 0.18,
+        3.7,
+        rawDt,
       );
-      monumentRef.current.rotation.y = THREE.MathUtils.lerp(
+      monumentRef.current.rotation.y = THREE.MathUtils.damp(
         monumentRef.current.rotation.y,
         px * 0.5 + scrollProgress * Math.PI * 0.75,
-        0.05,
+        3.1,
+        rawDt,
       );
-      monumentRef.current.rotation.x = THREE.MathUtils.lerp(
+      monumentRef.current.rotation.x = THREE.MathUtils.damp(
         monumentRef.current.rotation.x,
         -py * 0.3 + Math.cos(t * 0.22) * 0.1,
-        0.05,
+        3.1,
+        rawDt,
       );
     }
 
@@ -315,58 +447,54 @@ function WorldRigAndMonuments({
     }
   });
 
-  const gridOpacity =
-    preset === "cyber" ? 0.42 : preset === "zen" ? 0.12 : 0.24;
-  const wireframeOpacity =
-    preset === "cyber" ? 0.44 : preset === "zen" ? 0.16 : 0.28;
-
   return (
     <>
-      <fog attach="fog" args={["#070312", 8.5, 29]} />
+      <fog attach="fog" args={FOG_ARGS} />
       <ProceduralStudioEnv />
 
-      <ambientLight intensity={0.48} />
+      <ambientLight intensity={0.48 * intensityScale} />
       <pointLight
         ref={keyLightRef}
         position={[4.5, 3, 4]}
-        intensity={46}
+        intensity={46 * intensityScale}
         distance={24}
         color="#8b5cf6"
       />
       <pointLight
         ref={rimLightRef}
         position={[-4.5, -2, 3]}
-        intensity={36}
+        intensity={36 * intensityScale}
         distance={24}
         color="#06b6d4"
       />
       <pointLight
         position={[1.5, 4, -3]}
-        intensity={32}
+        intensity={32 * intensityScale}
         distance={22}
         color="#ec4899"
       />
 
       <points ref={pointsRef}>
         <bufferGeometry>
-          <bufferAttribute
-            attach="attributes-position"
-            args={[starPositions, 3]}
-          />
+          <bufferAttribute attach="attributes-position" args={starAttrArgs} />
         </bufferGeometry>
         <pointsMaterial
           color={preset === "cyber" ? "#67e8f9" : "#c4b5fd"}
-          size={compact ? 0.06 : 0.048}
+          size={compact ? 0.052 : 0.048}
           transparent
-          opacity={preset === "zen" ? 0.48 : 0.76}
+          opacity={(preset === "zen" ? 0.48 : 0.76) * (compact ? 0.72 : 1)}
           sizeAttenuation
           depthWrite={false}
         />
       </points>
 
-      <group ref={monumentRef} position={[1.55, 0.15, -0.6]}>
+      <group
+        ref={monumentRef}
+        position={[compact ? 0 : 1.55, compact ? -0.35 : 0.15, monumentBaseZ]}
+        scale={monumentScale}
+      >
         <mesh ref={wireframeRef}>
-          <icosahedronGeometry args={[1.82, 1]} />
+          <icosahedronGeometry args={WIREFRAME_GEO_ARGS} />
           <meshBasicMaterial
             color={preset === "cyber" ? "#22d3ee" : "#a78bfa"}
             wireframe
@@ -376,7 +504,7 @@ function WorldRigAndMonuments({
         </mesh>
 
         <mesh ref={coreRef}>
-          <icosahedronGeometry args={[1.02, 0]} />
+          <icosahedronGeometry args={CORE_GEO_ARGS} />
           <meshPhysicalMaterial
             color="#8b5cf6"
             metalness={0.78}
@@ -385,87 +513,73 @@ function WorldRigAndMonuments({
             clearcoatRoughness={0.12}
             iridescence={0.85}
             emissive="#5b21b6"
-            emissiveIntensity={0.42}
+            emissiveIntensity={0.42 * intensityScale}
             flatShading
           />
         </mesh>
 
         <mesh ref={ringOneRef} rotation={[Math.PI / 3.1, 0.45, 0]}>
-          <torusGeometry args={[2.24, 0.022, 12, torusSegments]} />
+          <torusGeometry args={ringOneArgs} />
           <meshStandardMaterial
             color="#22d3ee"
             emissive="#06b6d4"
-            emissiveIntensity={0.78}
+            emissiveIntensity={0.78 * intensityScale}
             metalness={0.7}
             roughness={0.18}
             transparent
-            opacity={0.86}
+            opacity={compact ? 0.56 : 0.86}
           />
         </mesh>
 
         <mesh ref={ringTwoRef} rotation={[-Math.PI / 3.3, -0.48, 0.58]}>
-          <torusGeometry args={[2.58, 0.018, 12, torusSegments]} />
+          <torusGeometry args={ringTwoArgs} />
           <meshStandardMaterial
             color="#ec4899"
             emissive="#db2777"
-            emissiveIntensity={0.72}
+            emissiveIntensity={0.72 * intensityScale}
             metalness={0.7}
             roughness={0.18}
             transparent
-            opacity={0.8}
+            opacity={compact ? 0.52 : 0.8}
           />
         </mesh>
 
         <mesh ref={satOneRef}>
-          <sphereGeometry args={[0.075, 16, 16]} />
+          <sphereGeometry args={SAT_ONE_GEO_ARGS} />
           <meshStandardMaterial
             color="#67e8f9"
             emissive="#22d3ee"
-            emissiveIntensity={1.2}
+            emissiveIntensity={1.2 * intensityScale}
           />
         </mesh>
 
         <mesh ref={satTwoRef}>
-          <sphereGeometry args={[0.065, 16, 16]} />
+          <sphereGeometry args={SAT_TWO_GEO_ARGS} />
           <meshStandardMaterial
             color="#f472b6"
             emissive="#ec4899"
-            emissiveIntensity={1.2}
+            emissiveIntensity={1.2 * intensityScale}
           />
         </mesh>
       </group>
 
-      <instancedMesh
-        ref={shardsRef}
-        args={[undefined, undefined, shards.length]}
-      >
-        <octahedronGeometry args={[1, 0]} />
+      <instancedMesh ref={shardsRef} args={instancedArgs}>
+        <octahedronGeometry args={SHARD_GEO_ARGS} />
         <meshStandardMaterial
           color="#a78bfa"
           metalness={0.68}
           roughness={0.22}
           emissive="#4c1d95"
-          emissiveIntensity={0.35}
+          emissiveIntensity={0.35 * intensityScale}
           flatShading
         />
       </instancedMesh>
 
       <gridHelper
         ref={gridRef}
-        args={[
-          42,
-          28,
-          preset === "cyber" ? "#22d3ee" : "#8b5cf6",
-          preset === "cyber" ? "#1e3a8a" : "#2e1065",
-        ]}
+        args={gridArgs}
         position={[0, -3.9, -3.5]}
-      >
-        <lineBasicMaterial
-          attach="material"
-          transparent
-          opacity={gridOpacity}
-        />
-      </gridHelper>
+      />
     </>
   );
 }
@@ -473,9 +587,13 @@ function WorldRigAndMonuments({
 export function WorldScene3D({
   compact,
   preset,
+  onContextLost,
+  onContextRestored,
 }: {
   compact: boolean;
   preset: World3DPreset;
+  onContextLost?: () => void;
+  onContextRestored?: () => void;
 }) {
   const eventSource =
     !compact && typeof document !== "undefined"
@@ -495,6 +613,10 @@ export function WorldScene3D({
       eventPrefix="client"
       style={{ width: "100%", height: "100%" }}
     >
+      <WebGLContextMonitor
+        onContextLost={onContextLost}
+        onContextRestored={onContextRestored}
+      />
       <WorldRigAndMonuments compact={compact} preset={preset} />
     </Canvas>
   );

@@ -2,15 +2,39 @@
 
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  Code2,
+  FileText,
+  Globe,
+} from "lucide-react";
+import {
+  AnimatePresence,
+  LazyMotion,
+  MotionConfig,
+  domAnimation,
+  m,
+} from "motion/react";
 import { Card3D, Spotlight } from "aura-ui-effects";
 import { Button } from "aura-ui-components";
 import { TechIcon } from "@/components/TechIcon";
-import { profile, projects, type Project } from "@/lib/portfolio";
+import {
+  getSubdomainHost,
+  projects,
+  resume,
+  type Project,
+} from "@/lib/portfolio";
 import { ProjectPreview3D } from "./ProjectPreview3D";
 
-type ProjectFilter = "all" | "live" | "business";
+type ProjectFilter =
+  | "featured"
+  | "live"
+  | "3d-games"
+  | "hubs-verticals"
+  | "studies"
+  | "all";
 
 interface FilterOption {
   id: ProjectFilter;
@@ -18,38 +42,77 @@ interface FilterOption {
   count: number;
 }
 
+const THREE_D_GAMES_SLUGS = new Set([
+  "aura-ui",
+  "valen-rush",
+  "vidasim",
+  "toolspace-fipe",
+  "toolspace-fitness",
+]);
+
+const HUBS_VERTICALS_SLUGS = new Set([
+  "toolspace",
+  "toolspace-med",
+  "toolspace-enem",
+  "toolspace-residencia",
+  "toolspace-credito",
+  "toolspace-energia",
+  "toolspace-mei",
+]);
+
+function matchesFilter(project: Project, filter: ProjectFilter): boolean {
+  switch (filter) {
+    case "featured":
+      return Boolean(project.featured);
+    case "live":
+      return project.status === "live";
+    case "3d-games":
+      return THREE_D_GAMES_SLUGS.has(project.slug);
+    case "hubs-verticals":
+      return HUBS_VERTICALS_SLUGS.has(project.slug);
+    case "studies":
+      return project.status === "paused";
+    case "all":
+    default:
+      return true;
+  }
+}
+
 const FILTER_OPTIONS: FilterOption[] = [
-  { id: "all", label: "Todos", count: projects.length },
+  {
+    id: "featured",
+    label: "Destaques",
+    count: projects.filter((p) => matchesFilter(p, "featured")).length,
+  },
   {
     id: "live",
     label: "Em produção",
-    count: projects.filter((p) => p.status === "live").length,
+    count: projects.filter((p) => matchesFilter(p, "live")).length,
   },
   {
-    id: "business",
-    label: "Modelos p/ Negócios",
-    count: projects.filter((p) => p.audience === "business").length,
+    id: "3d-games",
+    label: "3D & Jogos",
+    count: projects.filter((p) => matchesFilter(p, "3d-games")).length,
   },
+  {
+    id: "hubs-verticals",
+    label: "Hubs & Verticais",
+    count: projects.filter((p) => matchesFilter(p, "hubs-verticals")).length,
+  },
+  {
+    id: "studies",
+    label: "Estudos",
+    count: projects.filter((p) => matchesFilter(p, "studies")).length,
+  },
+  { id: "all", label: "Todos", count: projects.length },
 ];
 
-function matchesFilter(project: Project, filter: ProjectFilter): boolean {
-  if (filter === "live") {
-    return project.status === "live";
-  }
-  if (filter === "business") {
-    return project.audience === "business";
-  }
-  return true;
-}
-
-function buildSimilarProjectHref(project: Project): string {
-  const message = `Olá, Adilson! Vi o projeto ${project.name} (${project.nicheLabel}) no seu portfólio e quero algo nesse estilo para o meu negócio.`;
-  return `${profile.whatsapp}?text=${encodeURIComponent(message)}`;
-}
-
 export default function Projects() {
-  const [filter, setFilter] = useState<ProjectFilter>("all");
+  const [filter, setFilter] = useState<ProjectFilter>("featured");
   const visibleProjects = projects.filter((p) => matchesFilter(p, filter));
+  const showOpenSourceCard =
+    filter === "featured" || filter === "live" || filter === "all";
+  const openSourceNote = resume.portfolioProjectNote;
 
   return (
     <section
@@ -59,17 +122,17 @@ export default function Projects() {
     >
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Portfólio selecionado</p>
-          <h2 id="projects-title">Código com contexto.</h2>
+          <p className="eyebrow">Projetos &amp; Engenharia</p>
+          <h2 id="projects-title">Código em produção, com contexto.</h2>
         </div>
         <div className="insights-heading-aside">
           <p>
-            Produtos próprios em operação e soluções prontas para adaptar a
-            diferentes nichos: o problema, o escopo e a tecnologia por trás de
-            cada entrega.
+            14 produtos e verticais ativos em subdomínios próprios + 4 estudos
+            arquiteturais documentados — com papel de engenharia, decisões
+            técnicas, stack e links verificáveis.
           </p>
           <Link href="/projetos" className="insights-all-link">
-            <span>Explorar estudos de caso</span>
+            <span>Explorar todos os {projects.length} estudos de caso</span>
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
@@ -91,164 +154,201 @@ export default function Projects() {
               onClick={() => setFilter(option.id)}
             >
               <span>{option.label}</span>
-              <span className="project-filter-count" aria-hidden="true">
-                {option.count}
-              </span>
+              <span className="project-filter-count">{option.count}</span>
             </button>
           );
         })}
       </div>
 
-      <MotionConfig reducedMotion="user">
-        <div className="project-grid">
-          <AnimatePresence initial={false}>
-            {visibleProjects.map((p) => (
-              <motion.div
-                key={`${filter}-${p.name}`}
-                className="project-motion-item"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.22 }}
-              >
-                <Card3D
-                  maxTilt={8}
-                  scale={1.015}
-                  className="project-card-wrap"
-                >
-                  <article
-                    className="project-card"
-                    style={
-                      { "--project-accent": p.accent } as CSSProperties
-                    }
+      <LazyMotion features={domAnimation}>
+        <MotionConfig reducedMotion="user">
+          <div className="project-grid">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {visibleProjects.map((p) => {
+                const liveHost =
+                  p.status === "live" ? getSubdomainHost(p.url) : null;
+
+                return (
+                  <m.article
+                    key={p.slug}
+                    layout
+                    className="project-motion-item"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.22 }}
                   >
-                    <ProjectPreview3D project={p} />
-                    <div className="project-top">
-                      <span className="project-number" aria-hidden="true">
-                        {p.number}
-                      </span>
-                      <div className="project-badges">
-                        <span className="project-category">{p.category}</span>
-                        <span
-                          className={`status-badge ${p.status}`}
-                          aria-label={
-                            p.status === "live"
-                              ? "Projeto no ar"
-                              : "Deploy pausado"
-                          }
-                        >
-                          {p.status === "live" ? "No ar" : "Pausado"}
-                        </span>
-                      </div>
-                    </div>
-                    <p className="project-niche">{p.nicheLabel}</p>
-                    <h3>{p.name}</h3>
-                    <p className="project-description">{p.description}</p>
-                    <p className="project-commercial-pitch">
-                      {p.commercialPitch}
-                    </p>
-                    <dl>
-                      <div>
-                        <dt>O desafio</dt>
-                        <dd>{p.challenge}</dd>
-                      </div>
-                      <div>
-                        <dt>O desenvolvimento</dt>
-                        <dd>{p.delivery}</dd>
-                      </div>
-                    </dl>
-                    <ul className="tags" aria-label={`Tecnologias de ${p.name}`}>
-                      {p.stack.map((t) => (
-                        <li key={t}>
-                          <TechIcon name={t} size={14} />
-                          <span>{t}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="project-footer">
-                      {p.status === "live" ? (
-                        <a
-                          className="project-link"
-                          href={p.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Visitar {p.name}
-                          <ArrowUpRight size={18} aria-hidden="true" />
-                          <span className="sr-only"> (abre em nova aba)</span>
-                        </a>
-                      ) : (
-                        <span className="project-link paused">
-                          Deploy pausado
-                        </span>
-                      )}
-                      <Link
-                        className="project-case-link"
-                        href={`/projetos/${p.slug}`}
+                    <Card3D
+                      maxTilt={8}
+                      scale={1.015}
+                      className="project-card-wrap"
+                    >
+                      <div
+                        className="project-card"
+                        style={
+                          { "--project-accent": p.accent } as CSSProperties
+                        }
                       >
-                        Estudo de caso
-                        <ArrowRight size={14} aria-hidden="true" />
-                      </Link>
+                        <ProjectPreview3D project={p} />
+                        <div className="project-top">
+                          <span className="project-number" aria-hidden="true">
+                            {p.number}
+                          </span>
+                          <div className="project-badges">
+                            <span className="project-category">
+                              {p.category}
+                            </span>
+                            <span
+                              className={`status-badge ${p.status}`}
+                              aria-label={
+                                p.status === "live"
+                                  ? "Projeto em produção"
+                                  : "Estudo arquitetural pausado"
+                              }
+                            >
+                              {p.status === "live" ? "Em produção" : "Estudo"}
+                            </span>
+                          </div>
+                        </div>
+                        <p className="project-niche">{p.role}</p>
+                        <h3>
+                          <Link href={`/projetos/${p.slug}`}>{p.name}</Link>
+                        </h3>
+                        {liveHost ? (
+                          <div className="project-subdomain-row">
+                            <a
+                              href={p.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="project-subdomain-badge"
+                            >
+                              <Globe size={12} aria-hidden="true" />
+                              <span>{liveHost}</span>
+                              <ArrowUpRight size={12} aria-hidden="true" />
+                              <span className="sr-only">
+                                {" "}
+                                (abre em nova aba)
+                              </span>
+                            </a>
+                          </div>
+                        ) : null}
+                        <p className="project-description">{p.description}</p>
+                        <ul
+                          className="service-deliverables"
+                          aria-label={`Destaques verificáveis de ${p.name}`}
+                        >
+                          {p.verifiableHighlights.slice(0, 2).map((item) => (
+                            <li key={item}>
+                              <Check size={14} aria-hidden="true" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <ul
+                          className="tags"
+                          aria-label={`Tecnologias de ${p.name}`}
+                        >
+                          {p.stack.map((t) => (
+                            <li key={t}>
+                              <TechIcon name={t} size={14} />
+                              <span>{t}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="project-footer">
+                          <Link
+                            className="project-case-link"
+                            href={`/projetos/${p.slug}`}
+                          >
+                            Estudo de caso
+                            <ArrowRight size={14} aria-hidden="true" />
+                          </Link>
+                          {p.status === "live" ? (
+                            <a
+                              className="project-link"
+                              href={p.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Demo ao vivo
+                              <ArrowUpRight size={17} aria-hidden="true" />
+                              <span className="sr-only">
+                                {" "}
+                                de {p.name} (abre em nova aba)
+                              </span>
+                            </a>
+                          ) : (
+                            <span className="project-link paused">
+                              Arquitetura documentada
+                            </span>
+                          )}
+                          {p.repoUrl ? (
+                            <a
+                              className="project-link"
+                              href={p.repoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <Code2 size={15} aria-hidden="true" />
+                              Código
+                              <span className="sr-only">
+                                {" "}
+                                de {p.name} (abre em nova aba)
+                              </span>
+                            </a>
+                          ) : null}
+                        </div>
+                      </div>
+                    </Card3D>
+                  </m.article>
+                );
+              })}
+            </AnimatePresence>
+
+            {showOpenSourceCard ? (
+              <Spotlight
+                className="project-invitation-spotlight"
+                size={460}
+                intensity={0.14}
+              >
+                <aside className="project-invitation">
+                  <p className="eyebrow">Código aberto · Arquitetura WebGL</p>
+                  <h3>{openSourceNote.name}</h3>
+                  <p>{openSourceNote.summaryPt}</p>
+                  <ul className="tags" aria-label="Stack deste portfólio">
+                    {openSourceNote.stack.map((tech) => (
+                      <li key={tech}>
+                        <TechIcon name={tech} size={14} />
+                        <span>{tech}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="project-invitation-actions">
+                    <Button asChild>
                       <a
-                        className="project-similar-link"
-                        href={buildSimilarProjectHref(p)}
+                        href={openSourceNote.repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        <MessageCircle size={14} aria-hidden="true" />
-                        Quero algo nesse estilo ↗
-                        <span className="sr-only">
-                          {" "}
-                          sobre {p.name} (abre em nova aba)
-                        </span>
+                        <Code2 size={16} aria-hidden="true" />
+                        Ver código no GitHub
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                        <span className="sr-only"> (abre em nova aba)</span>
                       </a>
-                    </div>
-                  </article>
-                </Card3D>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-
-          <Spotlight
-            className="project-invitation-spotlight"
-            size={460}
-            intensity={0.14}
-          >
-            <aside className="project-invitation">
-              <p className="eyebrow">Seu próximo projeto</p>
-              <h3>
-                Sites, ferramentas online e SaaS sob medida para o seu negócio.
-              </h3>
-              <p>
-                Da página comercial que direciona clientes ao WhatsApp a
-                calculadoras interativas, plataformas próprias ou sistemas com
-                agenda e painel — definimos o escopo ideal para tirar sua ideia do
-                papel.
-              </p>
-              <div className="project-invitation-actions">
-                <Button asChild>
-                  <a
-                    href={`${profile.whatsapp}?text=${encodeURIComponent(
-                      "Olá, Adilson! Vi seus projetos e quero orçar um site, ferramenta online ou sistema sob medida.",
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <MessageCircle size={16} aria-hidden="true" />
-                    Solicitar orçamento no WhatsApp
-                    <span className="sr-only"> (abre em nova aba)</span>
-                  </a>
-                </Button>
-                <Button asChild variant="outline">
-                  <a href="#solutions">
-                    Simular escopo em 30s
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
-                </Button>
-              </div>
-            </aside>
-          </Spotlight>
-        </div>
-      </MotionConfig>
+                    </Button>
+                    <Button asChild variant="outline">
+                      <Link href="/curriculo">
+                        <FileText size={16} aria-hidden="true" />
+                        Ver Currículo / CV
+                      </Link>
+                    </Button>
+                  </div>
+                </aside>
+              </Spotlight>
+            ) : null}
+          </div>
+        </MotionConfig>
+      </LazyMotion>
     </section>
   );
 }

@@ -6,6 +6,7 @@ import { ArrowUpRight, BookOpen, Calendar, Clock } from "lucide-react";
 import { Card3D } from "aura-ui-effects";
 import { TechIcon } from "@/components/TechIcon";
 import type { Article } from "@/lib/articles";
+import { formatDatePtBr } from "@/lib/seo";
 
 export function BlogCatalog({ articles }: { articles: Article[] }) {
   const categories = [
@@ -67,7 +68,7 @@ export function BlogCatalog({ articles }: { articles: Article[] }) {
                 <div className="blog-card-dates">
                   <span>
                     <Calendar size={12} aria-hidden="true" />
-                    {new Date(article.publishedAt).toLocaleDateString("pt-BR")}
+                    {formatDatePtBr(article.publishedAt)}
                   </span>
                   <span>
                     <Clock size={12} aria-hidden="true" />
