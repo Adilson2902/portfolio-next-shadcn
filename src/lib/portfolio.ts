@@ -241,6 +241,18 @@ export const liveSites: LiveSite[] = [
       "Hub de Residência Médica com ferramentas e materiais de estudo.",
   },
   {
+    name: "Maratona",
+    url: "https://www.toolspace.com.br/maratona",
+    description:
+      "Hub de maratona de cinema: ordem para assistir, estreias e guias de franquias.",
+  },
+  {
+    name: "Imóveis",
+    url: "https://www.toolspace.com.br/imoveis",
+    description:
+      "Hub de imóveis: IPTU, financiamento, ITBI, FGTS e calculadoras de aluguel.",
+  },
+  {
     name: "Sintonia",
     url: "https://sintonia.toolspace.com.br",
     description:
@@ -251,6 +263,12 @@ export const liveSites: LiveSite[] = [
     url: "https://aura.toolspace.com.br",
     description:
       "Documentação do design system Aura UI, com componentes e temas.",
+  },
+  {
+    name: "toolspaceDev",
+    url: "https://dev.toolspace.com.br",
+    description:
+      "Do backlog ao PR com o agente de código que você escolher: fluxo de desenvolvimento com IA.",
   },
   {
     name: "Crédito",
@@ -398,7 +416,7 @@ export const activity: ActivityItem[] = [
     period: "Nov 2026",
     title: "Ecossistema Toolspace no ar",
     description:
-      "Hubs de ENEM, Medicina e Residência no Toolspace e produtos temáticos em subdomínios próprios: Crédito, Energia, FIPE, Fitness, MEI, Sintonia, VidaSim, Valen Rush e Aura UI.",
+      "Hubs de ENEM, Medicina, Residência, Maratona e Imóveis no Toolspace e produtos temáticos em subdomínios próprios: Crédito, Energia, FIPE, Fitness, MEI, Sintonia, VidaSim, Valen Rush, Aura UI e toolspaceDev.",
   },
   {
     period: "Nov 2026",
