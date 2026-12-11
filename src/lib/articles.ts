@@ -55,7 +55,7 @@ export const articles: Article[] = [
       "criacao-de-sites-profissionais",
       "modelos-prontos-personalizaveis",
     ],
-    relatedProjectSlugs: ["estetico-masso", "veiculos-maceio"],
+    relatedProjectSlugs: ["toolspace"],
     faqs: [
       {
         question: "Quantas páginas um site comercial precisa ter para começar bem?",
@@ -130,7 +130,7 @@ export const articles: Article[] = [
       "calculadoras-ferramentas-micro-saas",
       "criacao-de-sites-profissionais",
     ],
-    relatedProjectSlugs: ["toolspace", "auto-escola-manager"],
+    relatedProjectSlugs: ["toolspace"],
     faqs: [
       {
         question: "Qual tipo de empresa se beneficia de uma calculadora no site?",
@@ -317,7 +317,7 @@ export const articles: Article[] = [
       "modelos-prontos-personalizaveis",
       "sistemas-web-agendamentos-catalogos",
     ],
-    relatedProjectSlugs: ["estetico-masso", "auto-escola-manager"],
+    relatedProjectSlugs: ["toolspace"],
     faqs: [
       {
         question: "Além do desenvolvimento, quais custos recorrentes existem?",
@@ -450,7 +450,7 @@ export const articles: Article[] = [
       "criacao-de-sites-profissionais",
       "calculadoras-ferramentas-micro-saas",
     ],
-    relatedProjectSlugs: ["toolspace", "veiculos-maceio"],
+    relatedProjectSlugs: ["toolspace"],
     faqs: [
       {
         question: "Um site em Next.js exige manutenção constante de plugins como no WordPress?",

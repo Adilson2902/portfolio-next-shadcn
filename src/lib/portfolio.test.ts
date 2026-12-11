@@ -15,10 +15,6 @@ const EXPECTED_PREVIEW_TYPES: Record<string, ProjectPreviewType> = {
   Toolspace: "hub",
   "Aura UI": "design-system",
   Sintonia: "realtime",
-  "Auto Escola Manager": "dashboard",
-  "Veículos Maceió": "marketplace",
-  "Estetico Masso": "booking",
-  "Sites para Casamento": "event",
 };
 
 describe("portfolio data", () => {
@@ -66,18 +62,13 @@ describe("portfolio data", () => {
     expect(getProjectBySlug("inexistente")).toBeUndefined();
   });
 
-  it("marks only the Toolspace ecosystem projects as live and separates product vs business audiences", () => {
+  it("lists only live projects in the showcase", () => {
     const live = projects.filter((p) => p.status === "live").map((p) => p.name);
     const paused = projects
       .filter((p) => p.status === "paused")
       .map((p) => p.name);
     expect(live).toEqual(["Toolspace", "Aura UI", "Sintonia"]);
-    expect(paused).toEqual([
-      "Auto Escola Manager",
-      "Veículos Maceió",
-      "Estetico Masso",
-      "Sites para Casamento",
-    ]);
+    expect(paused).toEqual([]);
     expect(
       projects.filter((p) => p.audience === "product").map((p) => p.name),
     ).toEqual(live);

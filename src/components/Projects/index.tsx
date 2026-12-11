@@ -10,7 +10,7 @@ import { TechIcon } from "@/components/TechIcon";
 import { profile, projects, type Project } from "@/lib/portfolio";
 import { ProjectPreview3D } from "./ProjectPreview3D";
 
-type ProjectFilter = "all" | "live" | "business";
+type ProjectFilter = "all" | "live";
 
 interface FilterOption {
   id: ProjectFilter;
@@ -25,19 +25,11 @@ const FILTER_OPTIONS: FilterOption[] = [
     label: "Em produção",
     count: projects.filter((p) => p.status === "live").length,
   },
-  {
-    id: "business",
-    label: "Modelos p/ Negócios",
-    count: projects.filter((p) => p.audience === "business").length,
-  },
 ];
 
 function matchesFilter(project: Project, filter: ProjectFilter): boolean {
   if (filter === "live") {
     return project.status === "live";
-  }
-  if (filter === "business") {
-    return project.audience === "business";
   }
   return true;
 }
@@ -64,9 +56,9 @@ export default function Projects() {
         </div>
         <div className="insights-heading-aside">
           <p>
-            Produtos próprios em operação e soluções prontas para adaptar a
-            diferentes nichos: o problema, o escopo e a tecnologia por trás de
-            cada entrega.
+            Produtos próprios em operação: o problema, o escopo e a
+            tecnologia por trás de cada entrega — tudo no ar, com link para
+            conferir.
           </p>
           <Link href="/projetos" className="insights-all-link">
             <span>Explorar estudos de caso</span>
