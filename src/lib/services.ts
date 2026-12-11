@@ -100,7 +100,7 @@ export const services: ServiceDetail[] = [
       "site com integração whatsapp",
       "SEO técnico para empresas",
     ],
-    relatedProjectSlugs: ["estetico-masso", "veiculos-maceio", "aura-ui"],
+    relatedProjectSlugs: ["aura-ui"],
     relatedArticleSlugs: [
       "site-profissional-que-gera-clientes-whatsapp",
       "quanto-custa-criar-site-profissional-2026",
@@ -181,7 +181,7 @@ export const services: ServiceDetail[] = [
       "simulador de orçamento para site",
       "plataforma de ferramentas Next.js",
     ],
-    relatedProjectSlugs: ["toolspace", "auto-escola-manager"],
+    relatedProjectSlugs: ["toolspace"],
     relatedArticleSlugs: [
       "calculadoras-e-ferramentas-online-para-atrair-clientes",
       "seo-e-geo-aparecer-google-chatgpt-perplexity",
@@ -263,9 +263,6 @@ export const services: ServiceDetail[] = [
       "painel administrativo React Next.js",
     ],
     relatedProjectSlugs: [
-      "auto-escola-manager",
-      "veiculos-maceio",
-      "estetico-masso",
       "sintonia",
     ],
     relatedArticleSlugs: [
@@ -427,9 +424,6 @@ export const services: ServiceDetail[] = [
     ],
     relatedProjectSlugs: [
       "toolspace",
-      "veiculos-maceio",
-      "estetico-masso",
-      "sites-para-casamento",
     ],
     relatedArticleSlugs: [
       "desenvolvimento-acelerado-ia-cursor-claude-gpt",
@@ -509,12 +503,7 @@ export const services: ServiceDetail[] = [
       "sistema pronto para autoescola",
       "site para eventos personalizável",
     ],
-    relatedProjectSlugs: [
-      "estetico-masso",
-      "veiculos-maceio",
-      "auto-escola-manager",
-      "sites-para-casamento",
-    ],
+    relatedProjectSlugs: ["toolspace", "sintonia"],
     relatedArticleSlugs: [
       "quanto-custa-criar-site-profissional-2026",
       "site-profissional-que-gera-clientes-whatsapp",

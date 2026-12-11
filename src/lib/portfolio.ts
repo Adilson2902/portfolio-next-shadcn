@@ -74,7 +74,7 @@ export const projects: Project[] = [
       "Catálogo por temas, hubs de ENEM, Medicina e Residência, interfaces de ferramentas e app Expo conectado à plataforma.",
     features: [
       "Mais de 400 ferramentas e calculadoras organizadas por categorias e busca rápida",
-      "Subdomínios temáticos independentes para ENEM, Medicina e Residência Médica",
+      "Hubs temáticos de ENEM, Medicina e Residência Médica dentro da plataforma",
       "Páginas indexáveis com SEO programático para captar buscas específicas no Google",
       "Aplicativo mobile em Expo conectado à mesma base de dados da plataforma web",
     ],
@@ -202,207 +202,6 @@ export const projects: Project[] = [
       "site-profissional-que-gera-clientes-whatsapp",
     ],
   },
-  {
-    slug: "auto-escola-manager",
-    name: "Auto Escola Manager",
-    category: "Aplicação em desenvolvimento",
-    number: "04",
-    description:
-      "Interface de gestão para alunos, instrutores, veículos e aulas práticas de uma autoescola.",
-    seoTitle:
-      "Auto Escola Manager — Sistema de Gestão e Agenda para Autoescolas | Estudo de Caso",
-    metaDescription:
-      "Sistema web de gestão para autoescolas e escolas técnicas: controle de alunos, instrutores, frota de veículos e agenda de aulas práticas.",
-    keywords: [
-      "sistema para autoescola",
-      "gestão de alunos e aulas práticas",
-      "dashboard administrativo React",
-      "agenda para escola técnica",
-    ],
-    challenge:
-      "Dar uma visão clara da agenda e das rotinas administrativas em uma mesma interface.",
-    delivery:
-      "Dashboard, telas de cadastro e fluxos de agendamento. A demonstração inclui dados de exemplo.",
-    features: [
-      "Painel gerencial com visão consolidada de alunos, instrutores e frota",
-      "Fluxos estruturados para agendamento de aulas práticas sem conflitos",
-      "Cadastros organizados com filtros rápidos por status e categoria",
-      "Base visual modular pronta para conectar a APIs e autenticação real",
-    ],
-    architectureHighlights: [
-      "Interface componentizada em React, TypeScript e Tailwind CSS",
-      "Separação clara entre visão de agenda diária e módulos administrativos",
-      "Modelo pronto para receber backend em Supabase ou Node.js/NestJS",
-    ],
-    stack: ["React", "TypeScript", "Tailwind CSS"],
-    url: "https://auto-escola-manager-uub5.vercel.app",
-    status: "paused",
-    previewType: "dashboard",
-    audience: "business",
-    accent: "#06b6d4",
-    nicheLabel: "Gestão p/ Autoescolas & Cursos",
-    commercialPitch:
-      "Modelo pronto para adaptar à sua autoescola ou escola técnica com controle de alunos, instrutores, frota e agenda de aulas.",
-    relatedServiceSlugs: [
-      "sistemas-web-agendamentos-catalogos",
-      "modelos-prontos-personalizaveis",
-    ],
-    relatedArticleSlugs: [
-      "quanto-custa-criar-site-profissional-2026",
-      "desenvolvimento-acelerado-ia-cursor-claude-gpt",
-    ],
-  },
-  {
-    slug: "veiculos-maceio",
-    name: "Veículos Maceió",
-    category: "Projeto web e mobile",
-    number: "05",
-    description:
-      "Hub automotivo voltado a anúncios de veículos e serviços em Maceió e Alagoas.",
-    seoTitle:
-      "Veículos Maceió — Portal Automotivo Web & App Mobile | Estudo de Caso",
-    metaDescription:
-      "Arquitetura de catálogo automotivo em Next.js, React Native e Supabase: filtros de estoque, páginas locais de SEO e painel para lojas de veículos.",
-    keywords: [
-      "site para loja de veículos",
-      "catálogo automotivo Next.js",
-      "portal de anúncios de carros",
-      "sistema web e mobile Supabase",
-    ],
-    challenge:
-      "Aproximar a busca por veículos do contato com empresas e vendedores locais.",
-    delivery:
-      "Catálogo, filtros, páginas locais e painel para empresas, com estrutura de aplicativo mobile.",
-    features: [
-      "Catálogo filtrável por marca, modelo, ano, faixa de preço e cidade",
-      "Páginas dedicadas pensadas para buscas automotivas locais no Google",
-      "Painel para empresas cadastrarem estoque e receberem contatos diretos",
-      "Estrutura mobile em React Native compartilhando dados via Supabase",
-    ],
-    architectureHighlights: [
-      "Next.js focado em SEO local para páginas de listagem e detalhes de veículos",
-      "Supabase para armazenamento de anúncios, imagens e autenticação de lojistas",
-      "Camada mobile em React Native alinhada aos mesmos contratos de dados",
-    ],
-    stack: ["Next.js", "React Native", "Supabase"],
-    url: "https://www.veiculosmaceio.com.br",
-    status: "paused",
-    previewType: "marketplace",
-    audience: "business",
-    accent: "#10b981",
-    nicheLabel: "Portal & Catálogo Automotivo",
-    commercialPitch:
-      "Base adaptável para revendas, multimarcas ou portais regionais exibirem estoque filtrável e receberem contatos direto no WhatsApp.",
-    relatedServiceSlugs: [
-      "modelos-prontos-personalizaveis",
-      "sistemas-web-agendamentos-catalogos",
-      "aplicativos-mobile-react-native",
-    ],
-    relatedArticleSlugs: [
-      "site-profissional-que-gera-clientes-whatsapp",
-      "nextjs-vs-wordpress-site-para-empresa-seo",
-    ],
-  },
-  {
-    slug: "estetico-masso",
-    name: "Estetico Masso",
-    category: "Projeto de serviços",
-    number: "06",
-    description:
-      "Experiência digital para apresentar serviços de estética e massagem e organizar agendamentos.",
-    seoTitle:
-      "Estetico Masso — Site, Catálogo de Serviços & Agenda para Clínicas | Estudo de Caso",
-    metaDescription:
-      "Projeto web e mobile para clínicas de estética e massoterapia: vitrine de tratamentos, fluxo de agendamento online e área administrativa.",
-    keywords: [
-      "site para clínica de estética",
-      "agendamento online massoterapia",
-      "site e app para estúdio",
-      "Next.js React Native clínicas",
-    ],
-    challenge:
-      "Conectar a apresentação dos tratamentos à jornada de quem quer agendar um atendimento.",
-    delivery:
-      "Site, catálogo de serviços, fluxo de agendamento e interfaces administrativas e mobile.",
-    features: [
-      "Vitrine detalhada de procedimentos, benefícios e orientações ao cliente",
-      "Fluxo de seleção de serviço e solicitação de horário otimizado no celular",
-      "Interface administrativa para organização de atendimentos e disponibilidade",
-      "Base mobile em React Native para acompanhamento da operação",
-    ],
-    architectureHighlights: [
-      "Front-end em Next.js e TypeScript com hierarquia clara para SEO local",
-      "Jornada mobile-first ligando descoberta do tratamento ao agendamento",
-      "Estrutura reutilizável para clínicas de saúde, estética e bem-estar",
-    ],
-    stack: ["Next.js", "React Native", "TypeScript"],
-    url: "https://www.esteticomasso.com.br",
-    status: "paused",
-    previewType: "booking",
-    audience: "business",
-    accent: "#f472b6",
-    nicheLabel: "Site & Agenda p/ Clínicas",
-    commercialPitch:
-      "Vitrine digital para clínicas de estética, massoterapia ou estúdios apresentarem procedimentos e organizarem reservas online.",
-    relatedServiceSlugs: [
-      "modelos-prontos-personalizaveis",
-      "sistemas-web-agendamentos-catalogos",
-      "criacao-de-sites-profissionais",
-    ],
-    relatedArticleSlugs: [
-      "site-profissional-que-gera-clientes-whatsapp",
-      "quanto-custa-criar-site-profissional-2026",
-    ],
-  },
-  {
-    slug: "sites-para-casamento",
-    name: "Sites para Casamento",
-    category: "Projeto web e mobile",
-    number: "07",
-    description:
-      "Projeto digital para casais, com apresentação do casamento e organização de presentes.",
-    seoTitle:
-      "Sites para Casamento — Plataforma de Eventos, RSVP & Listas | Estudo de Caso",
-    metaDescription:
-      "Plataforma web e mobile para casamentos e eventos em Next.js, Expo e NestJS: páginas comemorativas, confirmação de presença e API de listas de presentes.",
-    keywords: [
-      "site para casamento personalizado",
-      "lista de presentes online NestJS",
-      "plataforma de eventos Next.js Expo",
-      "sistema RSVP casamento",
-    ],
-    challenge:
-      "Reunir informações do evento e a experiência de convidados em um fluxo acessível.",
-    delivery: "Interfaces web e mobile e API para listas de presentes.",
-    features: [
-      "Páginas personalizadas com história do casal, localização e cronograma",
-      "Fluxo simples para confirmação de presença (RSVP) pelo celular",
-      "Gestão e visualização de listas de presentes conectadas à API",
-      "Aplicativo em Expo complementar à experiência web dos convidados e casais",
-    ],
-    architectureHighlights: [
-      "Front-end em Next.js focado em compartilhamento rápido por link e WhatsApp",
-      "API estruturada em NestJS para gerenciamento de listas, itens e reservas",
-      "Aplicativo complementar em Expo reutilizando regras de negócio",
-    ],
-    stack: ["Next.js", "Expo", "NestJS"],
-    url: "https://www.sitesparacasamento.com.br",
-    status: "paused",
-    previewType: "event",
-    audience: "business",
-    accent: "#f59e0b",
-    nicheLabel: "Plataforma p/ Eventos & Listas",
-    commercialPitch:
-      "Experiência personalizável para assessorias e empreendedores oferecerem páginas de eventos com listas de presentes e confirmação.",
-    relatedServiceSlugs: [
-      "modelos-prontos-personalizaveis",
-      "aplicativos-mobile-react-native",
-    ],
-    relatedArticleSlugs: [
-      "quanto-custa-criar-site-profissional-2026",
-      "site-profissional-que-gera-clientes-whatsapp",
-    ],
-  },
 ];
 
 export function getProjectBySlug(slug: string): Project | undefined {
@@ -425,19 +224,19 @@ export const liveSites: LiveSite[] = [
   },
   {
     name: "ENEM",
-    url: "https://enem.toolspace.com.br",
+    url: "https://www.toolspace.com.br/enem",
     description:
       "Hub de estudos para o ENEM com calculadoras, exercícios e simulados.",
   },
   {
     name: "Medicina",
-    url: "https://medicina.toolspace.com.br",
+    url: "https://www.toolspace.com.br/medicina",
     description:
-      "Hub de Medicina com MedSynapse: flashcards, simulados e MedBot com IA.",
+      "Hub toolspaceMed de Medicina: MedBot com IA, flashcards e simulados.",
   },
   {
     name: "Residência",
-    url: "https://residencia.toolspace.com.br",
+    url: "https://www.toolspace.com.br/residencia",
     description:
       "Hub de Residência Médica com ferramentas e materiais de estudo.",
   },
@@ -452,6 +251,54 @@ export const liveSites: LiveSite[] = [
     url: "https://aura.toolspace.com.br",
     description:
       "Documentação do design system Aura UI, com componentes e temas.",
+  },
+  {
+    name: "Crédito",
+    url: "https://credito.toolspace.com.br",
+    description:
+      "Simulador de financiamento imobiliário e de veículos: SAC vs Price, com tabela de amortização.",
+  },
+  {
+    name: "Energia",
+    url: "https://energia.toolspace.com.br",
+    description:
+      "Calculadora de conta de luz e consumo por aparelho, em kWh e reais.",
+  },
+  {
+    name: "Tabela FIPE",
+    url: "https://fipe.toolspace.com.br",
+    description:
+      "Preços de carros pela Tabela FIPE 2026, com visualização 3D dos modelos.",
+  },
+  {
+    name: "Fitness",
+    url: "https://fitness.toolspace.com.br",
+    description:
+      "Gerador de treino com visualização 3D, dieta com IA e calculadoras de saúde.",
+  },
+  {
+    name: "MEI",
+    url: "https://mei.toolspace.com.br",
+    description:
+      "Ferramentas para MEI e Simples Nacional: CNAEs, DAS, Fator R e DASN.",
+  },
+  {
+    name: "VidaSim",
+    url: "https://vidasim.toolspace.com.br",
+    description:
+      "Simulador de vida brasileiro jogável direto no navegador, com carreiras e eventos.",
+  },
+  {
+    name: "Valen Rush",
+    url: "https://valenrush.toolspace.com.br",
+    description:
+      "ARPG anime 3D jogável no navegador e no celular, sem instalar nada.",
+  },
+  {
+    name: "Vitor Masso",
+    url: "https://www.vitormasso.com",
+    description:
+      "Site e app Android de estética e massoterapia: serviços, agendamento e cursos (app em lançamento).",
   },
   {
     name: "Portfólio",
@@ -549,9 +396,9 @@ export const activity: ActivityItem[] = [
   },
   {
     period: "Nov 2026",
-    title: "Ecossistema de subdomínios no ar",
+    title: "Ecossistema Toolspace no ar",
     description:
-      "ENEM, Medicina, Residência, Sintonia e a documentação do Aura UI operando em subdomínios próprios.",
+      "Hubs de ENEM, Medicina e Residência no Toolspace e produtos temáticos em subdomínios próprios: Crédito, Energia, FIPE, Fitness, MEI, Sintonia, VidaSim, Valen Rush e Aura UI.",
   },
   {
     period: "Nov 2026",

@@ -19,9 +19,9 @@ describe("Projects", () => {
       ).toBeNull();
     });
 
-    expect(screen.getAllByText("Deploy pausado")).toHaveLength(paused.length);
+    expect(screen.queryAllByText("Deploy pausado")).toHaveLength(paused.length);
     expect(screen.getAllByText("No ar")).toHaveLength(live.length);
-    expect(screen.getAllByText("Pausado")).toHaveLength(paused.length);
+    expect(screen.queryAllByText("Pausado")).toHaveLength(paused.length);
   });
 
   it("renders niche labels, commercial pitch, and WhatsApp links per project", () => {
@@ -41,48 +41,33 @@ describe("Projects", () => {
     });
   });
 
-  it("filters projects by Em produção and Modelos p/ Negócios", () => {
+  it("filters projects by Em produção", () => {
     render(<Projects />);
 
     const allButton = screen.getByRole("button", { name: "Todos" });
     const liveButton = screen.getByRole("button", { name: "Em produção" });
-    const businessButton = screen.getByRole("button", {
-      name: "Modelos p/ Negócios",
-    });
 
     expect(allButton).toHaveAttribute("aria-pressed", "true");
     expect(liveButton).toHaveAttribute("aria-pressed", "false");
-    expect(businessButton).toHaveAttribute("aria-pressed", "false");
-
-    const liveProjects = projects.filter((p) => p.status === "live");
-    const businessProjects = projects.filter((p) => p.audience === "business");
+    expect(
+      screen.queryByRole("button", { name: "Modelos p/ Negócios" }),
+    ).toBeNull();
 
     fireEvent.click(liveButton);
     expect(liveButton).toHaveAttribute("aria-pressed", "true");
     expect(allButton).toHaveAttribute("aria-pressed", "false");
-
-    liveProjects.forEach((p) => {
-      expect(screen.getByRole("heading", { level: 3, name: p.name })).toBeInTheDocument();
-    });
-    businessProjects.forEach((p) => {
-      expect(screen.queryByRole("heading", { level: 3, name: p.name })).toBeNull();
-    });
-
-    fireEvent.click(businessButton);
-    expect(businessButton).toHaveAttribute("aria-pressed", "true");
-    expect(liveButton).toHaveAttribute("aria-pressed", "false");
-
-    businessProjects.forEach((p) => {
-      expect(screen.getByRole("heading", { level: 3, name: p.name })).toBeInTheDocument();
-    });
-    liveProjects.forEach((p) => {
-      expect(screen.queryByRole("heading", { level: 3, name: p.name })).toBeNull();
+    projects.forEach((p) => {
+      expect(
+        screen.getByRole("heading", { level: 3, name: p.name }),
+      ).toBeInTheDocument();
     });
 
     fireEvent.click(allButton);
     expect(allButton).toHaveAttribute("aria-pressed", "true");
     projects.forEach((p) => {
-      expect(screen.getByRole("heading", { level: 3, name: p.name })).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { level: 3, name: p.name }),
+      ).toBeInTheDocument();
     });
   });
 });

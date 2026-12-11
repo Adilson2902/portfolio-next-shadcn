@@ -19,8 +19,9 @@ export default function LiveSites() {
           </h2>
         </div>
         <p>
-          Projetos próprios em produção, cada um com domínio e deploy
-          independentes — todos verificados e no ar.
+          Produtos próprios em produção — hubs dentro do Toolspace e
+          produtos temáticos em subdomínios próprios, todos verificados e
+          no ar.
         </p>
       </div>
       <div className="live-grid">
